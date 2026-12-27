@@ -406,11 +406,15 @@ class PetWindow(QWidget):
             return 0
         self.particles.enabled = bool(self._agy().get("particles", True))
         self.particles.reduced_motion = self.renderer.reduced_motion
+        body_left, body_top, body_width, body_height = self._local_sprite_bounds()
+        origin_x = body_left + body_width / 2.0
+        origin_y = max(float(BUBBLE_HEIGHT + 12), body_top + body_height * 0.24)
+        spread_w = max(84.0, body_width * 0.78)
         count = self.particles.emit(
             effect,
-            origin_x=self.width() / 2.0,
-            origin_y=float(BUBBLE_HEIGHT + MARGIN) + self.current_height * 0.34,
-            spread_w=max(80.0, self.width() * 0.65),
+            origin_x=origin_x,
+            origin_y=origin_y,
+            spread_w=spread_w,
         )
         if count:
             self.update()
@@ -1196,7 +1200,7 @@ class PetWindow(QWidget):
         }:
             return
 
-        form_id = getattr(self, "_form", "roxy_hatless")
+        form_id = self.form_id
         is_neko = form_id == "roxy_neko"
         is_sulking = now < self._sulk_until or current == PetAction.SULK
         was_angry = current == PetAction.ANGRY and not is_sulking

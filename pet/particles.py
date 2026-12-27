@@ -245,17 +245,17 @@ class ParticleSystem:
                 self.particles.append(
                     Particle(
                         kind="heart",
-                        x=origin_x + r.uniform(-spread_w * 0.42, spread_w * 0.42),
-                        y=origin_y + r.uniform(-18.0, 12.0),
-                        vx=r.uniform(-14.0, 14.0),
-                        vy=r.uniform(-58.0, -28.0),
-                        size=r.uniform(9.5, 14.5),
+                        x=origin_x + r.uniform(-spread_w * 0.44, spread_w * 0.44),
+                        y=origin_y + r.uniform(-14.0, 14.0),
+                        vx=r.uniform(-16.0, 16.0),
+                        vy=r.uniform(-52.0, -24.0),
+                        size=r.uniform(11.0, 16.0),
                         age=0.0,
-                        lifetime=r.uniform(1.0, 1.6),
+                        lifetime=r.uniform(1.1, 1.7),
                         color=r.choice(palette),
                         wobble=22.0,
                         phase=r.uniform(0.0, math.tau),
-                        front=(idx % 4 != 0),
+                        front=True,
                     )
                 )
         elif kind == "sweat":
