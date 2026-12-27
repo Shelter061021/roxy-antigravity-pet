@@ -142,39 +142,24 @@ class AnimationPlayer:
         self._activate_clip(clip, crossfade=crossfade)
 
     def _activate_clip(self, clip: AnimationClip, *, crossfade: bool) -> None:
-        previous = self._layer_for_current_frame()
-        # Crossfading unrelated full-body poses makes two heads, arms or tails
-        # visibly overlap.  Keep the short fade only when the visual asset is
-        # identical or part of a same-silhouette compatible pair (with matching
-        # direction and anchor); every other state change gets a clean cut.
-        geometry_matches = bool(
-            crossfade
-            and previous is not None
-            and previous.mirrored == clip.mirrored
-            and previous.anchor == clip.anchor
+        # Clean 100% opaque cuts eliminate the 75%-alpha ghosting/flicker dip
+        # caused by alpha-blending two translucent sprites over each other.
+        prev = self._clip
+        same_static_frame = (
+            prev is not None
+            and len(prev.frames) == 1
+            and len(clip.frames) == 1
+            and prev.frames[0].source == clip.frames[0].source
+            and prev.mirrored == clip.mirrored
+            and prev.phase == AnimationPhase.BODY
+            and clip.phase == AnimationPhase.BODY
         )
-        same_asset = geometry_matches and previous is not None and previous.asset_id == clip.asset_id
-        compatible_pose = (
-            geometry_matches
-            and not same_asset
-            and previous is not None
-            and _is_compatible_crossfade_pair(previous.asset_id, clip.asset_id)
-        )
-        keep_previous = same_asset or compatible_pose
-        self._previous = previous if keep_previous else None
+        self._previous = None
         self._clip = clip
         self._phase = clip.phase
-        self._elapsed_seconds = 0.0
-        if keep_previous and self._previous is not None:
-            self._transition.duration_seconds = (
-                SAME_ASSET_CROSSFADE_SECONDS
-                if same_asset
-                else COMPATIBLE_POSE_CROSSFADE_SECONDS
-            )
-            self._transition.start()
-        else:
-            self._transition.clear()
-            self._previous = None
+        if not same_static_frame:
+            self._elapsed_seconds = 0.0
+        self._transition.clear()
 
     def tick(self, delta_seconds: float, *, frame_rate_scale: float = 1.0) -> None:
         scale = max(0.25, min(3.0, float(frame_rate_scale)))

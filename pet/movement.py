@@ -40,6 +40,9 @@ class MovementController:
     def set_mode(self, mode: str) -> None:
         self.mode = mode if mode in self.modes else "wander"
         self.cancel_target()
+        if self.mode == "wander":
+            # Switching to wander mode should stroll right away so the user gets immediate feedback.
+            self.rest_until = 0.0
 
     def cancel_target(self) -> None:
         self.target = None
@@ -55,7 +58,7 @@ class MovementController:
     def rest_after_drag(self, now: float | None = None) -> None:
         now = time.monotonic() if now is None else now
         self.cancel_target()
-        self.rest_until = now + self.rng.uniform(6.0, 14.0)
+        self.rest_until = now + self.rng.uniform(5.0, 10.0)
 
     def request_short_wander(
         self,
@@ -86,7 +89,7 @@ class MovementController:
             right = max(left, right)
 
         body_width = max(80.0, min(widget.width() * 0.82, widget.height() * 0.72))
-        distance = body_width * max(0.55, min(2.5, float(body_widths)))
+        distance = body_width * max(0.65, min(4.2, float(body_widths)))
         center_x = widget.x() + widget.width() / 2.0
         cursor = widget.cursor().pos()
         if away_from_cursor:
@@ -138,9 +141,15 @@ class MovementController:
         if self.mode == "follow":
             self._set_follow_target(widget)
         elif self.mode == "wander":
-            # Wander targets now come from ActivityDirector. This keeps movement
-            # short and purposeful instead of selecting any point on the screen.
-            pass
+            # Gentle autonomous stroll cadence (~8-18s rest between walks) so wander mode feels alive.
+            if self.target is None and now >= self.rest_until:
+                if not self.request_short_wander(
+                    widget,
+                    body_widths=self.rng.uniform(1.5, 3.6),
+                    now=now,
+                    horizontal_bounds=horizontal_bounds,
+                ):
+                    self.rest_until = now + self.rng.uniform(4.0, 8.0)
         else:
             self.target = None
             self.current_speed = 0.0
@@ -163,7 +172,7 @@ class MovementController:
         if distance < 8.0:
             self.target = None
             self.current_speed = 0.0
-            self.rest_until = now + self.rng.uniform(3.0, 7.0)
+            self.rest_until = now + self.rng.uniform(8.0, 18.0)
             return False
 
         energy = max(0.0, min(1.0, float(energy)))

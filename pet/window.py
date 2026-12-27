@@ -69,7 +69,7 @@ BUBBLE_HEIGHT = 66
 MARGIN = 4
 BASE_SPRITE_HEIGHT = 340
 SIZE_LEVELS = {"小": 0.55, "中": 0.70, "大": 0.90}
-TICK_MS = 20
+TICK_MS = 16
 BASELINE_WALK_SPEED = 82.0
 EDGE_SIT_TUCK_PX = 5.0
 PURR_HEART_INTERVAL_S = 0.55
@@ -556,14 +556,18 @@ class PetWindow(QWidget):
             height=self.current_height,
             direction=direction,
         )
+        prev_clip = self.player.clip
+        prev_src = prev_clip.frames[0].source if (prev_clip is not None and prev_clip.frames) else None
+        new_src = program.body.frames[0].source if program.body.frames else None
         self.player.play(program, crossfade=crossfade, immediate=immediate)
-        if hasattr(self, "soft_rig") and not immediate:
+        if hasattr(self, "soft_rig") and not immediate and new_src != prev_src:
             self.soft_rig.trigger("pop")
         if self._dock_side is not None:
             target_x = self._dock_target_x(self._dock_side, peek=self._dock_peek_progress)
             if target_x != self.x():
                 self.move(target_x, self.y())
-        self._refresh_control_panel()
+        if hasattr(self, "control_panel") and self.control_panel.isVisible():
+            self._refresh_control_panel()
 
     def _request_action(
         self,
@@ -674,6 +678,12 @@ class PetWindow(QWidget):
 
     def tick(self) -> None:
         now = time.monotonic()
+        if self._drag_offset is not None:
+            if getattr(self, "_drag_pending_pos", None) is not None:
+                self.move(self._drag_pending_pos)
+                self._drag_pending_pos = None
+            self._last_tick_at = now
+            return
         delta_seconds = min(0.10, max(0.001, now - self._last_tick_at))
         self._last_tick_at = now
         frame_rate_scale = 1.0
@@ -782,12 +792,6 @@ class PetWindow(QWidget):
             self._request_action(PetAction.WALKING, now=now, reason="movement")
         elif not self.interaction.dragging and self.action_machine.current == PetAction.WALKING:
             self._request_action(PetAction.IDLE, now=now, reason="movement_stop", force=True)
-        if self._drag_offset is not None:
-            if getattr(self, "_drag_pending_pos", None) is not None:
-                self.move(self._drag_pending_pos)
-                self._drag_pending_pos = None
-                self._drag_last_move_at = now
-            return
         self._tick_activity(now)
         self._tick_micro_motion(now)
         if self._pending_form and not self.physics.active and not self.interaction.active:
@@ -1040,6 +1044,8 @@ class PetWindow(QWidget):
 
     def save_snapshot(self) -> None:
         """Atomically persist the small recoverable state during long sessions."""
+        if self._drag_offset is not None:
+            return
         self._sync_external_config()
         self.config.set("x", self.x(), save=False)
         self.config.set("y", self.y(), save=False)
@@ -1446,12 +1452,10 @@ class PetWindow(QWidget):
             self.update()
         now = time.monotonic()
         target_pos = position - self._drag_offset
-        if now - getattr(self, "_drag_last_move_at", 0.0) >= 0.007:
+        if target_pos.x() != self.x() or target_pos.y() != self.y():
             self.move(target_pos)
-            self._drag_last_move_at = now
-            self._drag_pending_pos = None
-        else:
-            self._drag_pending_pos = target_pos
+        self._drag_last_move_at = now
+        self._drag_pending_pos = None
         if self._drag_last_pos is not None:
             delta = position - self._drag_last_pos
             if abs(delta.x()) >= 14:
@@ -1714,6 +1718,8 @@ class PetWindow(QWidget):
                 self.raise_()
 
     def _poll_fullscreen(self) -> None:
+        if self._drag_offset is not None:
+            return
         if not bool(self.config.section("awareness").get("hide_on_fullscreen", True)):
             return
         try:
@@ -1848,6 +1854,8 @@ class PetWindow(QWidget):
         self._interrupt_activity(delay_seconds=1.5)
         self.movement.set_mode(mode)
         self.config.set("mode", self.movement.mode)
+        if self.movement.mode == "wander" and self._dock_side is not None:
+            self.undock_from_edge(fall_if_airborne=False)
         self._refresh_control_panel()
 
     def set_activity_level(self, level: str) -> None:

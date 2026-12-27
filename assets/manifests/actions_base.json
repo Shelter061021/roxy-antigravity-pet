@@ -994,9 +994,9 @@
       "interruptible": true,
       "return_state": "IDLE",
       "anchor": {
-        "type": "sleep",
+        "type": "ground",
         "x": 0.5,
-        "y": 0.5
+        "y": 0.985
       },
       "procedural_motion": {
         "type": "sleep"
@@ -1092,9 +1092,9 @@
       "interruptible": false,
       "return_state": "IDLE",
       "anchor": {
-        "type": "seat",
+        "type": "ground",
         "x": 0.5,
-        "y": 0.5
+        "y": 0.985
       },
       "procedural_motion": {
         "type": "dizzy"
