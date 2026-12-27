@@ -1,0 +1,12 @@
+{
+  "name": "roxy-pet",
+  "displayName": "洛琪希桌宠",
+  "version": "1.0.0",
+  "description": "全屏透明置顶的 Q 版洛琪希 Antigravity 桌面宠物插件：支持脱帽/大法师帽/猫耳三形态、爬窗坐窗沿与抛掷互动、5h/每周双窗口剩余额度 HUD 与上下文监控、随 Antigravity 自动启停，并内置「洛琪希·水圣」深浅配色主题。",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "打开洛琪希桌宠侧边栏控制台查看剩余额度或切换形态",
+    "把洛琪希切换成大法师帽形态",
+    "查看当前会话上下文占用和 5h 剩余额度"
+  ]
+}
