@@ -62,13 +62,13 @@
     "idle_back": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_306.png"
         ]
       },
       "frame_count": 1
@@ -76,13 +76,13 @@
     "idle_think": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -90,13 +90,13 @@
     "work_typing": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -104,13 +104,13 @@
     "work_reading": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -118,13 +118,13 @@
     "work_searching": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -132,13 +132,13 @@
     "work_drawing": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -146,13 +146,13 @@
     "work_compacting": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -160,13 +160,13 @@
     "perch_sit": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -174,13 +174,13 @@
     "sit_edge": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -188,13 +188,13 @@
     "perch_work": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_860_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -202,13 +202,13 @@
     "sleep": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_187.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_238.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_306.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_306.png"
         ]
       },
       "frame_count": 1
@@ -216,13 +216,13 @@
     "sleep_enter": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_306.png"
         ]
       },
       "frame_count": 1
@@ -230,13 +230,13 @@
     "sleep_wake": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -244,13 +244,13 @@
     "perch_sleep": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_187.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_238.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_c_306.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_c_306.png"
         ]
       },
       "frame_count": 1
@@ -258,13 +258,13 @@
     "tired_yawn": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_lie_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_lie_n_620_c_306.png"
         ]
       },
       "frame_count": 1
@@ -388,16 +388,16 @@
     "climb_side_right": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_climb_1_n_960_r_187.png",
-          "assets/processed/runtime/frames/hatless_climb_2_n_960_r_187.png"
+          "assets/processed/runtime/frames/hatless_climb_1_n_940_r_187.png",
+          "assets/processed/runtime/frames/hatless_climb_2_n_940_r_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_climb_1_n_960_r_238.png",
-          "assets/processed/runtime/frames/hatless_climb_2_n_960_r_238.png"
+          "assets/processed/runtime/frames/hatless_climb_1_n_940_r_238.png",
+          "assets/processed/runtime/frames/hatless_climb_2_n_940_r_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_climb_1_n_960_r_306.png",
-          "assets/processed/runtime/frames/hatless_climb_2_n_960_r_306.png"
+          "assets/processed/runtime/frames/hatless_climb_1_n_940_r_306.png",
+          "assets/processed/runtime/frames/hatless_climb_2_n_940_r_306.png"
         ]
       },
       "frame_count": 2
@@ -405,16 +405,16 @@
     "climb_side": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_climb_1_f_960_l_187.png",
-          "assets/processed/runtime/frames/hatless_climb_2_f_960_l_187.png"
+          "assets/processed/runtime/frames/hatless_climb_1_f_940_l_187.png",
+          "assets/processed/runtime/frames/hatless_climb_2_f_940_l_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_climb_1_f_960_l_238.png",
-          "assets/processed/runtime/frames/hatless_climb_2_f_960_l_238.png"
+          "assets/processed/runtime/frames/hatless_climb_1_f_940_l_238.png",
+          "assets/processed/runtime/frames/hatless_climb_2_f_940_l_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_climb_1_f_960_l_306.png",
-          "assets/processed/runtime/frames/hatless_climb_2_f_960_l_306.png"
+          "assets/processed/runtime/frames/hatless_climb_1_f_940_l_306.png",
+          "assets/processed/runtime/frames/hatless_climb_2_f_940_l_306.png"
         ]
       },
       "frame_count": 2
@@ -422,13 +422,13 @@
     "dragging": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -436,13 +436,13 @@
     "falling": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -450,13 +450,13 @@
     "released_airborne": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -464,13 +464,13 @@
     "jump_up": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_drag_air_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_drag_air_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -478,13 +478,13 @@
     "landing": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_187.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_238.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_idle_sit_n_840_c_306.png"
+          "assets/processed/runtime/frames/hatless_idle_sit_n_800_c_306.png"
         ]
       },
       "frame_count": 1
@@ -492,13 +492,13 @@
     "eat": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_eat_snack_n_880_c_187.png"
+          "assets/processed/runtime/frames/hatless_eat_snack_n_830_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_eat_snack_n_880_c_238.png"
+          "assets/processed/runtime/frames/hatless_eat_snack_n_830_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_eat_snack_n_880_c_306.png"
+          "assets/processed/runtime/frames/hatless_eat_snack_n_830_c_306.png"
         ]
       },
       "frame_count": 1
@@ -506,13 +506,13 @@
     "head_pat": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -520,13 +520,13 @@
     "pet_purr": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_headpat_happy_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_headpat_happy_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -534,13 +534,13 @@
     "happy": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -548,13 +548,13 @@
     "stretch": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -562,13 +562,13 @@
     "celebrate": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_920_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_920_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_920_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_306.png"
         ]
       },
       "frame_count": 1
@@ -590,13 +590,13 @@
     "waiting_user": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_960_c_187.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_960_c_238.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_960_c_306.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_306.png"
         ]
       },
       "frame_count": 1
@@ -604,13 +604,13 @@
     "dock_peek_right": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_187.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_238.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_306.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_306.png"
         ]
       },
       "frame_count": 1
@@ -618,13 +618,13 @@
     "dock_peek": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_187.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_238.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_306.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_306.png"
         ]
       },
       "frame_count": 1
@@ -632,13 +632,13 @@
     "dock_work_right": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_187.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_238.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_n_840_r_306.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_n_860_r_306.png"
         ]
       },
       "frame_count": 1
@@ -646,13 +646,13 @@
     "dock_work": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_187.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_238.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_peek_right_f_840_l_306.png"
+          "assets/processed/runtime/frames/easter_eggs_peek_right_f_860_l_306.png"
         ]
       },
       "frame_count": 1
@@ -660,13 +660,13 @@
     "dock_sleep_right": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_r_187.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_r_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_r_238.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_r_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_r_306.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_r_306.png"
         ]
       },
       "frame_count": 1
@@ -674,13 +674,13 @@
     "dock_sleep": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_l_187.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_l_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_l_238.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_l_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_sleep_n_700_l_306.png"
+          "assets/processed/runtime/frames/hatless_sleep_n_660_l_306.png"
         ]
       },
       "frame_count": 1
@@ -688,13 +688,13 @@
     "poke_react": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_tease_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_tease_n_970_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_tease_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_tease_n_970_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_tease_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_tease_n_970_c_306.png"
         ]
       },
       "frame_count": 1
@@ -716,13 +716,13 @@
     "sulk": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_306.png"
         ]
       },
       "frame_count": 1
@@ -730,13 +730,13 @@
     "angry": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_306.png"
         ]
       },
       "frame_count": 1
@@ -744,13 +744,13 @@
     "dizzy": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_306.png"
         ]
       },
       "frame_count": 1
@@ -758,13 +758,13 @@
     "refuse_food": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_187.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_238.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_state_cry_n_720_c_306.png"
+          "assets/processed/runtime/frames/hatless_state_cry_n_630_c_306.png"
         ]
       },
       "frame_count": 1
@@ -772,13 +772,13 @@
     "high_five": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_thumbsup_n_980_c_306.png"
         ]
       },
       "frame_count": 1
@@ -800,13 +800,13 @@
     "gift_toss": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_187.png"
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_840_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_238.png"
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_840_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_306.png"
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_840_c_306.png"
         ]
       },
       "frame_count": 1
@@ -814,13 +814,13 @@
     "summon_pop": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_187.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_238.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_306.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_306.png"
         ]
       },
       "frame_count": 1
@@ -828,13 +828,13 @@
     "quota_gift": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_187.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_238.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_306.png"
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_880_c_306.png"
         ]
       },
       "frame_count": 1
@@ -856,13 +856,13 @@
     "transform": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_1000_c_187.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_1000_c_238.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/hatless_interact_heart_n_1000_c_306.png"
+          "assets/processed/runtime/frames/hatless_interact_heart_n_820_c_306.png"
         ]
       },
       "frame_count": 1
@@ -870,13 +870,13 @@
     "sweep": {
       "frames": {
         "187": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_940_c_187.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_187.png"
         ],
         "238": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_940_c_238.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_238.png"
         ],
         "306": [
-          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_940_c_306.png"
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_920_c_306.png"
         ]
       },
       "frame_count": 1
