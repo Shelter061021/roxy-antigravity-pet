@@ -1,0 +1,886 @@
+{
+  "format_version": 4,
+  "character_id": "roxy_hat",
+  "seat_line": 0.96,
+  "assets": {
+    "idle_front": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "idle_blink": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "idle_glance": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "talk": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "idle_back": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "idle_think": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "work_typing": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "work_reading": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "work_searching": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "work_drawing": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "work_compacting": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "perch_sit": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sit_edge": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "perch_work": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sleep": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sleep_enter": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sleep_wake": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "perch_sleep": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "tired_yawn": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_720_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "walk_side_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_3_n_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_4_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_3_n_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_4_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_3_n_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_4_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 4
+    },
+    "walk_side": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_3_f_1000_c_187.png",
+          "assets/processed/runtime/frames/hat_walk_4_f_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_3_f_1000_c_238.png",
+          "assets/processed/runtime/frames/hat_walk_4_f_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_3_f_1000_c_306.png",
+          "assets/processed/runtime/frames/hat_walk_4_f_1000_c_306.png"
+        ]
+      },
+      "frame_count": 4
+    },
+    "walk_side_stand": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "walk_start_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_1_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "walk_stop_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_2_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "walk_start_left": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_1_f_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "walk_stop_left": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_walk_2_f_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "climb_side_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_climb_1_n_960_r_187.png",
+          "assets/processed/runtime/frames/hat_climb_2_n_960_r_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_climb_1_n_960_r_238.png",
+          "assets/processed/runtime/frames/hat_climb_2_n_960_r_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_climb_1_n_960_r_306.png",
+          "assets/processed/runtime/frames/hat_climb_2_n_960_r_306.png"
+        ]
+      },
+      "frame_count": 2
+    },
+    "climb_side": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_climb_1_f_960_l_187.png",
+          "assets/processed/runtime/frames/hat_climb_2_f_960_l_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_climb_1_f_960_l_238.png",
+          "assets/processed/runtime/frames/hat_climb_2_f_960_l_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_climb_1_f_960_l_306.png",
+          "assets/processed/runtime/frames/hat_climb_2_f_960_l_306.png"
+        ]
+      },
+      "frame_count": 2
+    },
+    "dragging": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "falling": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "released_airborne": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "jump_up": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_drag_air_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "landing": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "eat": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_eat_snack_n_920_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_eat_snack_n_920_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_eat_snack_n_920_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "head_pat": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "pet_purr": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "happy": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "stretch": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "celebrate": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "wave": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "waiting_user": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_960_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_960_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_960_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_peek_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_peek": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_work_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_peek_right_n_900_r_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_work": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_peek_right_f_900_l_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_sleep_right": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_r_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_r_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_r_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dock_sleep": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_l_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_l_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_sleep_n_780_l_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "poke_react": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "tail_react": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sulk": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "angry": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "dizzy": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "refuse_food": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_state_cry_n_760_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "high_five": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "play_dance": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "gift_toss": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/easter_eggs_gift_box_n_920_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "summon_pop": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/easter_eggs_hold_cat_n_960_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "quota_gift": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/easter_eggs_sign_board_n_920_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "depart_poof": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_idle_stand_hat_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "transform": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_headpat_happy_n_1000_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    },
+    "sweep": {
+      "frames": {
+        "187": [
+          "assets/processed/runtime/frames/hat_work_magic_n_940_c_187.png"
+        ],
+        "238": [
+          "assets/processed/runtime/frames/hat_work_magic_n_940_c_238.png"
+        ],
+        "306": [
+          "assets/processed/runtime/frames/hat_work_magic_n_940_c_306.png"
+        ]
+      },
+      "frame_count": 1
+    }
+  },
+  "expressions": {}
+}
