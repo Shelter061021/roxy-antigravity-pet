@@ -2,8 +2,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+/build/
+/dist/
 config.json
 config.json.bak
+config.json.tmp
+config.json.lock*/
 pet_state.json*
 session_recovery.json
 logs/

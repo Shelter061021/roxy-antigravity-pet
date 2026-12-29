@@ -23,3 +23,7 @@
 - Windows 10 / 11
 - Python 3.13（`PySide6`、`Pillow`、`psutil`）
 - 手动启动：`pyw -3.13 main.py`（或通过 Antigravity 插件自动托管）
+
+## Windows 独立包
+
+GitHub Actions 的 **Windows tests and package** 工作流会测试并生成 `RoxyAntigravityPet-Windows`。解压后运行 `RoxyAntigravityPet.exe`，并保留旁边的 `_internal` 目录。源码运行默认使用仓库目录保存设置，独立包使用 `%LOCALAPPDATA%\RoxyAntigravityPet`。可通过 `AGY_PET_DATA_DIR` 指定共享数据目录。

@@ -212,17 +212,12 @@ STRINGS: dict[str, dict[str, str]] = {
     "char.tagline.roxy_neko": {"zh": "害羞的猫耳洛琪希", "en": "Neko-Ear Roxy", "ja": "猫耳ロキシー"},
 
     # --- Personalities ---
-    "personality.standard": {"zh": "洛琪希原味", "en": "Roxy Standard", "ja": "ロキシー標準"},
-    "personality.sharp": {"zh": "轻微毒舌", "en": "Snarky", "ja": "ちょい毒舌"},
-    "personality.gentle": {"zh": "温和陪伴", "en": "Gentle", "ja": "やさしい"},
-    "personality.community": {"zh": "社区梗", "en": "Dev Memes", "ja": "ネットミーム"},
 
     # --- Control Panel ---
     "panel.default_title": {"zh": "洛琪希", "en": "Roxy", "ja": "ロキシー"},
     "panel.close": {"zh": "关闭", "en": "Close", "ja": "閉じる"},
     "panel.feed": {"zh": "投喂", "en": "Feed", "ja": "おやつ"},
     "panel.say": {"zh": "说话", "en": "Chat", "ja": "おしゃべり"},
-    "panel.playmates": {"zh": "唤玩伴", "en": "Clones", "ja": "分身召喚"},
     "panel.rest": {"zh": "休息", "en": "Nap", "ja": "休憩"},
     "panel.dock": {"zh": "贴边", "en": "Dock", "ja": "端隠れ"},
     "panel.dock_tip": {
@@ -333,7 +328,6 @@ STRINGS: dict[str, dict[str, str]] = {
     "panel.reduced_motion": {"zh": "减少动态", "en": "Low Motion", "ja": "動きを抑える"},
     "panel.follow_cursor": {"zh": "目光跟随", "en": "Eye Track", "ja": "目線追従"},
     "panel.hover_pause": {"zh": "悬停暂停", "en": "Hover Pause", "ja": "ホバー停止"},
-    "panel.desktop_surfaces": {"zh": "窗口落脚", "en": "Win Perch", "ja": "窓上着地"},
     "panel.snap": {"zh": "回到屏幕内", "en": "Center", "ja": "画面内へ"},
     "panel.privacy": {"zh": "隐私", "en": "Privacy", "ja": "プライバシー"},
     "panel.quit": {"zh": "退出", "en": "Quit", "ja": "終了"},

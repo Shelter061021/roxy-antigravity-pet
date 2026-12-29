@@ -22,6 +22,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.i18n import tr
+
 
 class _WaterMistSurface(QFrame):
     """Clean modern frosted twilight-blue glass surface with crisp ice-blue hairline."""
@@ -86,7 +88,6 @@ class PetControlPanel(QWidget):
         on_walk_speed: Callable[[float], None],
         on_reduced_motion: Callable[[bool], None],
         on_hover_pause: Callable[[bool], None],
-        on_desktop_surfaces: Callable[[bool], None],
         on_action: Callable[[str], None],
         on_hide: Callable[[], None],
         on_privacy: Callable[[], None],
@@ -96,12 +97,9 @@ class PetControlPanel(QWidget):
         on_open_meter: Callable[[], None] | None = None,
         on_hud: Callable[[bool], None] | None = None,
         on_hud_hover_only: Callable[[bool], None] | None = None,
-        on_playmates: Callable[[], None] | None = None,
-        on_scene: Callable[[str], None] | None = None,
         on_follow_cursor: Callable[[bool], None] | None = None,
         on_autonomy: Callable[[bool], None] | None = None,
         on_dock: Callable[[], None] | None = None,
-        on_perch: Callable[[], None] | None = None,
         on_recall_primary: Callable[[], None] | None = None,
         on_language: Callable[[str], None] | None = None,
         on_progress_bubbles: Callable[[bool], None] | None = None,
@@ -124,15 +122,9 @@ class PetControlPanel(QWidget):
         self._mode_buttons: dict[str, QToolButton] = {}
         self._size_buttons: dict[float, QToolButton] = {}
         self._form_buttons: dict[str, QToolButton] = {}
-        self._activity_buttons: dict[str, QToolButton] = {}
-        self._speed_buttons: dict[float, QToolButton] = {}
-        self._lang_buttons: dict[str, QToolButton] = {}
-        self._action_buttons: dict[str, QToolButton] = {}
-        self.scene_buttons: dict[str, QToolButton] = {}
         self._mode_group = QButtonGroup(self)
         self._size_group = QButtonGroup(self)
         self._form_group = QButtonGroup(self)
-        self._expanded = False
         self._pet_rect: QRect | None = None
 
         root = QVBoxLayout(self)
@@ -200,12 +192,6 @@ class PetControlPanel(QWidget):
             self._quick_buttons[key] = btn
             quick_row.addWidget(btn)
         self.dock_button = self._quick_buttons["dock"]
-        self.climb_button = QToolButton()
-        self.climb_button.hide()
-        self.perch_button = QToolButton()
-        self.perch_button.hide()
-        self.recall_button = QToolButton()
-        self.recall_button.hide()
         layout.addLayout(quick_row)
 
         # --- Row 2: Roxy Forms ---
@@ -274,11 +260,19 @@ class PetControlPanel(QWidget):
         self.topmost = self._toggle("窗口置顶", on_topmost)
         self.fullscreen_hide = self._toggle("全屏隐藏", on_fullscreen_hide)
         self.passthrough = self._toggle("鼠标穿透", on_passthrough)
+        self.awareness = self._toggle(tr("panel.awareness"), on_awareness)
+        self.idle_detection = self._toggle(tr("panel.idle_detection"), on_idle_detection)
+        self.read_window_title = self._toggle(tr("panel.read_window_title"), on_read_window_title)
+        self.progress_bubbles = self._toggle(tr("panel.progress_bubbles"), on_progress_bubbles or (lambda _e: None))
 
         toggle_grid.addWidget(self.hud_hover_only, 0, 0)
         toggle_grid.addWidget(self.topmost, 0, 1)
         toggle_grid.addWidget(self.fullscreen_hide, 1, 0)
         toggle_grid.addWidget(self.passthrough, 1, 1)
+        toggle_grid.addWidget(self.awareness, 2, 0)
+        toggle_grid.addWidget(self.idle_detection, 2, 1)
+        toggle_grid.addWidget(self.progress_bubbles, 3, 0)
+        toggle_grid.addWidget(self.read_window_title, 3, 1)
         layout.addLayout(toggle_grid)
 
         layout.addWidget(self._divider())
@@ -302,21 +296,6 @@ class PetControlPanel(QWidget):
         footer.addWidget(self._hide_button, 2)
         footer.addWidget(quit_btn, 2)
         layout.addLayout(footer)
-
-        # Hidden compatibility attributes
-        self.hud = QCheckBox()
-        self.follow_model = QCheckBox()
-        self.autonomy = QCheckBox()
-        self.awareness = QCheckBox()
-        self.read_window_title = QCheckBox()
-        self.idle_detection = QCheckBox()
-        self.autostart = QCheckBox()
-        self.reduced_motion = QCheckBox()
-        self.follow_cursor = QCheckBox()
-        self.hover_pause = QCheckBox()
-        self.desktop_surfaces = QCheckBox()
-        self.progress_bubbles = QCheckBox()
-        self.more_button = QToolButton()
 
         # Sleek Roxy Water-Mist Glass QSS (cool silver-blue + water cyan, ZERO gold)
         self.setStyleSheet(
@@ -384,7 +363,10 @@ class PetControlPanel(QWidget):
         return checkbox
 
     def retranslate(self) -> None:
-        pass
+        self.awareness.setText(tr("panel.awareness"))
+        self.idle_detection.setText(tr("panel.idle_detection"))
+        self.read_window_title.setText(tr("panel.read_window_title"))
+        self.progress_bubbles.setText(tr("panel.progress_bubbles"))
 
     def _fit_to_content(self) -> None:
         self._root_layout.invalidate()
@@ -410,7 +392,6 @@ class PetControlPanel(QWidget):
         walk_speed: float,
         reduced_motion: bool,
         hover_pause: bool,
-        desktop_surfaces: bool,
         state_name: str,
         form: str | None = None,
         follow_model: bool | None = None,
@@ -434,6 +415,13 @@ class PetControlPanel(QWidget):
         self.topmost.setChecked(topmost)
         self.fullscreen_hide.setChecked(fullscreen_hide)
         self.passthrough.setChecked(passthrough)
+        self.awareness.setChecked(awareness)
+        self.idle_detection.setChecked(idle_detection)
+        self.idle_detection.setEnabled(awareness)
+        self.read_window_title.setChecked(read_window_title)
+        self.read_window_title.setEnabled(awareness)
+        if progress_bubbles is not None:
+            self.progress_bubbles.setChecked(progress_bubbles)
         if self.state_label.text() != state_name:
             self.state_label.setText(state_name)
             self._refresh_header_paint()

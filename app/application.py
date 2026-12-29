@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 from app.paths import AppPaths
 from app.recovery import CrashRecovery, RecoveryStatus, configure_logging
 from app.single_instance import SingleInstance
-from app.version import VERSION
+from app.version import APP_NAME, APP_NAME_EN, VERSION
 from app.windows_integration import register_application_restart
 from pet.window import PetWindow
 from settings.config import ConfigManager
@@ -19,9 +19,14 @@ from settings.config import ConfigManager
 def run(argv: list[str] | None = None) -> int:
     """Create the Qt application, then hand control to the pet window."""
     application = QApplication(argv if argv is not None else sys.argv)
+    application.setApplicationName(APP_NAME_EN)
+    application.setApplicationDisplayName(APP_NAME)
+    application.setApplicationVersion(VERSION)
     application.setQuitOnLastWindowClosed(False)
-    register_application_restart()
-    instance = SingleInstance()
+    smoke_exit_raw = os.environ.get("ROXY_PET_SMOKE_EXIT_MS")
+    if not smoke_exit_raw:
+        register_application_restart()
+    instance = SingleInstance(f"roxy-pet-smoke-{os.getpid()}" if smoke_exit_raw else None)
     if not instance.acquire():
         return 0
 
@@ -48,7 +53,7 @@ def run(argv: list[str] | None = None) -> int:
 
             QMessageBox.critical(
                 None,
-                "AGY 桌宠需要重新启动",
+                f"{APP_NAME}需要重新启动",
                 "桌宠遇到了意外，已经保存恢复信息。\n"
                 "重新打开会恢复上次状态；若连续失败，将自动进入安全模式。\n\n"
                 f"诊断记录：{report}",
@@ -65,7 +70,6 @@ def run(argv: list[str] | None = None) -> int:
                 "awareness": {"enabled": False},
                 "comfort": {
                     "reduced_motion": True,
-                    "desktop_surfaces": False,
                 },
             }
         )
@@ -114,7 +118,6 @@ def run(argv: list[str] | None = None) -> int:
     # Packaging/installer smoke tests need a deterministic, clean exit without
     # automating a frameless desktop window.  The hook is inert for normal users
     # and deliberately capped so an accidental value cannot create a long job.
-    smoke_exit_raw = os.environ.get("DAFEIYU_SMOKE_EXIT_MS")
     if smoke_exit_raw:
         try:
             smoke_exit_ms = max(250, min(60_000, int(smoke_exit_raw)))

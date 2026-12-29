@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, Q
 
 from animation.effects import EffectPose, pose_for, scaled
 from animation.player import PlayerSnapshot, RenderLayer
-from animation.soft_rig import RigParams, SoftRigDeformer
+from animation.soft_rig import RigParams
 
 # Poses that hang off a wall or a window edge rather than stand on a floor.
 HANGING_ASSETS = frozenset({"perch_sit", "perch_work", "perch_sleep", "climb_side", "climb_side_right"})
@@ -84,21 +84,14 @@ class PetRenderer:
         self.margin = margin
         # Use Qt's system default instead of pinning a Windows family. That
         # preserves the platform's CJK fallback chain in bundled/offscreen runs.
-        self.speaker_name = "小A"
+        self.speaker_name = "洛琪希"
         self.speaker_accent = QColor("#a78bfa")
         self.bubble_font = QFont()
         self.bubble_font.setPointSize(10)
         self.bubble_font.setWeight(QFont.Weight.DemiBold)
         self.reduced_motion = False
         self.motion_scale = 0.4  # how strong the procedural whole-body motion is
-        # Optional face swap for the idle frame: (asset_id, current, previous,
-        # fade) where current/previous are QPixmaps or None (plain idle).
-        self.expression: tuple[str, object, object, float] | None = None
         self._visual_clock = 0.0
-        # Use native C++ QPainter transforms for breathing/squish/tilt instead of per-frame Pillow CPU mesh warps
-        # to lock 60 FPS with <0.2ms/frame and zero drag/GC stutter.
-        self.soft_rig_enabled = False
-        self._deformer = SoftRigDeformer()
 
     def set_motion_scale(self, amount: float) -> None:
         self.motion_scale = max(0.0, min(1.5, float(amount)))
@@ -271,31 +264,15 @@ class PetRenderer:
         pixmap = layer.frame.pixmap
         if pixmap.isNull() or opacity <= 0:
             return
-        under = None  # the face we are fading away from
-        if self.expression is not None and layer.asset_id == self.expression[0] and not layer.frame.pixmap.isNull():
-            _asset, face, old_face, fade = self.expression
-            if fade < 1.0:
-                under = old_face if old_face is not None else pixmap
-            if face is not None and face.size() == pixmap.size():
-                pixmap = face
-            if under is not None and (under is pixmap or under.size() != pixmap.size()):
-                under = None
         anchor_x = pixmap.width() * layer.anchor.x
         anchor_y = pixmap.height() * layer.anchor.y
-        use_rig = (
-            self.soft_rig_enabled
-            and not self.reduced_motion
-            and rig_params is not None
-            and layer.asset_id not in {"dragging", "falling", "released_airborne", "jump_up"}
-        )
-        # Lightweight native-Qt organic motion derived from soft_rig (0 CPU warp cost!)
+        # Lightweight native-Qt organic motion derived from soft_rig (0 CPU warp cost)
         rig_rot = 0.0
         rig_sx = 1.0
         rig_sy = 1.0
         rig_dy = 0.0
         if (
-            not use_rig
-            and not self.reduced_motion
+            not self.reduced_motion
             and rig_params is not None
             and layer.asset_id not in {"dragging", "falling", "released_airborne", "jump_up"}
         ):
@@ -317,24 +294,7 @@ class PetRenderer:
         scale_x = pose.scale_x * rig_sx * (-1.0 if layer.mirrored else 1.0)
         painter.scale(scale_x, pose.scale_y * rig_sy)
         painter.translate(-anchor_x, -anchor_y)
-        if under is not None:
-            # Same pose, different face: lay the old face fully, the new one
-            # over it, so the body never turns see-through mid-fade.
-            if use_rig:
-                u_img, u_px, u_py = self._deformer.deform(
-                    under, rig_params, form_id=form_id, asset_id=layer.asset_id, mirrored=layer.mirrored
-                )
-                painter.drawImage(QPointF(-u_px, -u_py), u_img)
-            else:
-                painter.drawPixmap(0, 0, under)
-            painter.setOpacity(max(0.0, min(1.0, opacity)) * self.expression[3])
-        if use_rig:
-            img, pad_x, pad_top = self._deformer.deform(
-                pixmap, rig_params, form_id=form_id, asset_id=layer.asset_id, mirrored=layer.mirrored
-            )
-            painter.drawImage(QPointF(-pad_x, -pad_top), img)
-        else:
-            painter.drawPixmap(0, 0, pixmap)
+        painter.drawPixmap(0, 0, pixmap)
         painter.restore()
 
     def _draw_shadow(

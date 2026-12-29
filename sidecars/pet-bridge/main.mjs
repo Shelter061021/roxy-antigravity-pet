@@ -5,8 +5,8 @@
  *   GetAllCascadeTrajectories / GetCascadeTrajectory) 与本地焦点信号
  *   (active_session.json / annotations/*.pbtxt / projects/*.json / hostFocus)
  *   实时判定当前正在看的会话与精确上下文占用（剔除单步 thinkingOutputTokens）。
- * - 每 2 秒原子写出 <appData>/sidecar_data/agy-pet/pet-bridge/data/pet_live.json
- *   供桌面宠物读取；同时与桌宠根目录 config.json 双向热同步形态与 HUD 配置。
+ * - 每 2 秒原子写出 <appData>/sidecar_data/roxy-pet/pet-bridge/data/pet_live.json
+ *   供桌面宠物读取；同时通过桌宠数据目录的 config.json 同步形态与 HUD 配置。
  */
 
 import { execFileSync, spawn } from 'node:child_process';
@@ -16,24 +16,30 @@ import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AiCommentEngine, normalizeLanguageSetting, resolveAiLang } from './ai_comment.mjs';
+import { desktopDataDir, withConfigWriteLock } from './desktop_config.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DESKTOP_EXE = 'RoxyAntigravityPet.exe';
+
+function hasDesktop(root) {
+  return existsSync(join(root, 'main.py')) || existsSync(join(root, DESKTOP_EXE));
+}
 
 function resolvePetRoot() {
   const envRoot = process.env.AGY_PET_ROOT;
-  if (envRoot && existsSync(join(envRoot, 'main.py'))) {
+  if (envRoot && hasDesktop(envRoot)) {
     return envRoot;
   }
   const bundledRoot = dirname(dirname(__dirname));
-  if (existsSync(join(bundledRoot, 'main.py'))) {
+  if (hasDesktop(bundledRoot)) {
     return bundledRoot;
   }
   const linkFile = join(bundledRoot, '.pet_root');
   if (existsSync(linkFile)) {
     try {
       const target = readFileSync(linkFile, 'utf-8').trim();
-      if (target && existsSync(join(target, 'main.py'))) {
+      if (target && hasDesktop(target)) {
         return target;
       }
     } catch {
@@ -44,6 +50,7 @@ function resolvePetRoot() {
 }
 
 const PET_ROOT = resolvePetRoot();
+const PACKAGED_DESKTOP = existsSync(join(PET_ROOT, DESKTOP_EXE)) && !existsSync(join(PET_ROOT, 'main.py'));
 
 const PET_FORMS = [
   { id: 'roxy_hatless', name: '洛琪希·脱帽', modelFamily: 'hatless', accent: '#7d9df2' },
@@ -177,7 +184,7 @@ function readBridgeSettings() {
     const raw = JSON.parse(readFileSync(p, 'utf-8'));
     return {
       autoLaunchPet: raw?.autoLaunchPet === undefined ? true : Boolean(raw?.autoLaunchPet),
-      checkUpdates: false,
+      checkUpdates: raw?.checkUpdates === true,
       aiComments: Boolean(raw?.aiComments),
       aiPrivacy: raw?.aiPrivacy === 'minimal' ? 'minimal' : 'title',
     };
@@ -202,10 +209,11 @@ function writeBridgeSettings(patch) {
 // GitHub Repo Link, 6h Update Check (Semver + Commit SHA) & Safe One-Click Update
 // ---------------------------------------------------------------------------
 
-const GITHUB_REPO_URL = 'https://github.com/Gengetau/antigravity-pet';
-const GITHUB_RAW_PLUGIN_URL = 'https://raw.githubusercontent.com/Gengetau/antigravity-pet/main/plugin.json';
-const GITHUB_RELEASES_API_URL = 'https://api.github.com/repos/Gengetau/antigravity-pet/releases/latest';
-const GITHUB_COMMITS_API_URL = 'https://api.github.com/repos/Gengetau/antigravity-pet/commits/main';
+const GITHUB_REPO = 'Shelter061021/roxy-antigravity-pet';
+const GITHUB_REPO_URL = `https://github.com/${GITHUB_REPO}`;
+const GITHUB_RAW_PLUGIN_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/plugin.json`;
+const GITHUB_RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const GITHUB_COMMITS_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/commits/main`;
 const UPDATE_CHECK_INTERVAL_MS = 6 * 3600 * 1000;
 const GIT_SHA_RE = /^[a-f0-9]{40}$/i;
 
@@ -246,7 +254,7 @@ function isLocalAncestor(commitSha) {
 }
 
 function readLocalPluginVersion() {
-  for (const root of [PET_ROOT, dirname(dirname(__dirname))]) {
+  for (const root of [PET_ROOT, join(PET_ROOT, '_internal'), dirname(dirname(__dirname))]) {
     try {
       const raw = JSON.parse(readFileSync(join(root, 'plugin.json'), 'utf-8'));
       if (raw?.version) return String(raw.version).replace(/^v/i, '').trim();
@@ -254,7 +262,7 @@ function readLocalPluginVersion() {
       // Try next candidate.
     }
   }
-  return '0.2.0';
+  return '0.0.0';
 }
 
 function compareSemver(a, b) {
@@ -292,6 +300,7 @@ function readUpdateCache() {
   const localGit = readLocalGitHead();
   try {
     const raw = JSON.parse(readFileSync(p, 'utf-8'));
+    if (raw?.repoUrl !== GITHUB_REPO_URL) throw new Error('Update cache belongs to another repository');
     const latestVersion = String(raw?.latestVersion || '').replace(/^v/i, '').trim();
     const latestSha = GIT_SHA_RE.test(String(raw?.latestSha || '')) ? String(raw.latestSha) : '';
     const checkedMs = Number(raw?.checkedMs) || 0;
@@ -440,9 +449,10 @@ function syncInstalledPluginFilesFromRepo() {
     'plugin.json',
     'hooks.json',
     'hooks/track_session.mjs',
-    'skills/agy-pet/SKILL.md',
+    'skills/roxy-pet/SKILL.md',
     'sidecars/pet-bridge/main.mjs',
     'sidecars/pet-bridge/ai_comment.mjs',
+    'sidecars/pet-bridge/desktop_config.mjs',
     'sidecars/pet-bridge/index.html',
     'sidecars/pet-bridge/app.js',
     'sidecars/pet-bridge/styles.css',
@@ -1106,7 +1116,7 @@ async function fetchAndCacheConversation(convId, summary) {
 // ---------------------------------------------------------------------------
 
 function isPetRunning() {
-  const recoveryPath = join(PET_ROOT, 'session_recovery.json');
+  const recoveryPath = join(desktopDataDir(PET_ROOT, PACKAGED_DESKTOP), 'session_recovery.json');
   try {
     const data = JSON.parse(readFileSync(recoveryPath, 'utf-8'));
     const hb = Number(data?.last_heartbeat || 0);
@@ -1129,9 +1139,6 @@ const DEFAULT_AGY_CONFIG = {
   reactions: true,
   progress_bubbles: false,
   autonomy: true,
-  hop_to_window: false,
-  explore_windows: false,
-  subagent_clones: false,
   particles: true,
   edge_dock: true,
   hud_enabled: true,
@@ -1145,35 +1152,45 @@ const DEFAULT_AGY_CONFIG = {
   language: 'auto',
 };
 
-function readPetConfig() {
-  const cfgPath = join(PET_ROOT, 'config.json');
-  try {
-    const raw = JSON.parse(readFileSync(cfgPath, 'utf-8'));
-    const merged = { ...DEFAULT_AGY_CONFIG, ...(raw?.agy && typeof raw.agy === 'object' ? raw.agy : {}) };
-    merged.language = normalizeLanguageSetting(merged.language);
-    return merged;
-  } catch {
-    return { ...DEFAULT_AGY_CONFIG };
+function readPetConfigFile() {
+  const cfgPath = join(desktopDataDir(PET_ROOT, PACKAGED_DESKTOP), 'config.json');
+  const candidates = [cfgPath, `${cfgPath}.bak`];
+  if (PACKAGED_DESKTOP && process.env.LOCALAPPDATA) {
+    candidates.push(join(process.env.LOCALAPPDATA, 'AgyDesktopPet', 'config.json'));
   }
+  candidates.push(join(PET_ROOT, 'config.json'));
+  for (const candidate of candidates) {
+    try {
+      const raw = JSON.parse(readFileSync(candidate, 'utf-8'));
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw;
+    } catch {
+      // Fall back to the last readable copy.
+    }
+  }
+  return {};
 }
 
-function updatePetConfig(patch) {
-  const cfgPath = join(PET_ROOT, 'config.json');
-  let raw = {};
-  try {
-    const loaded = JSON.parse(readFileSync(cfgPath, 'utf-8'));
-    if (loaded && typeof loaded === 'object' && !Array.isArray(loaded)) {
-      raw = loaded;
-    }
-  } catch {
-    raw = {};
-  }
+function readPetConfig() {
+  const raw = readPetConfigFile();
+  const merged = { ...DEFAULT_AGY_CONFIG, ...(raw?.agy && typeof raw.agy === 'object' ? raw.agy : {}) };
+  merged.language = normalizeLanguageSetting(merged.language);
+  return merged;
+}
+
+async function updatePetConfig(patch) {
+  if (!Object.keys(patch).some((key) => Object.hasOwn(DEFAULT_AGY_CONFIG, key))) return readPetConfig();
+  const cfgPath = join(desktopDataDir(PET_ROOT, PACKAGED_DESKTOP), 'config.json');
+  return await withConfigWriteLock(cfgPath, () => applyPetConfigPatch(cfgPath, patch));
+}
+
+function applyPetConfigPatch(cfgPath, patch) {
+  const raw = readPetConfigFile();
   const agy = raw.agy && typeof raw.agy === 'object' && !Array.isArray(raw.agy) ? { ...raw.agy } : { ...DEFAULT_AGY_CONFIG };
 
   if (typeof patch.form === 'string' && VALID_FORM_IDS.has(patch.form)) {
     agy.form = patch.form;
   }
-  for (const boolKey of ['follow_model', 'hud_enabled', 'hud_hover_only', 'hud_locked', 'autonomy', 'reactions', 'progress_bubbles', 'subagent_clones', 'particles', 'edge_dock']) {
+  for (const boolKey of ['follow_model', 'hud_enabled', 'hud_hover_only', 'hud_locked', 'autonomy', 'reactions', 'progress_bubbles', 'particles', 'edge_dock']) {
     if (typeof patch[boolKey] === 'boolean') {
       agy[boolKey] = patch[boolKey];
     }
@@ -1200,8 +1217,10 @@ function updatePetConfig(patch) {
     }
   }
 
-  raw.agy = agy;
-  atomicWriteJson(cfgPath, raw);
+  if (JSON.stringify(agy) !== JSON.stringify(raw.agy)) {
+    raw.agy = agy;
+    atomicWriteJson(cfgPath, raw);
+  }
   return { ...DEFAULT_AGY_CONFIG, ...agy };
 }
 
@@ -1209,6 +1228,7 @@ let lastAutoLaunchAttempt = 0;
 
 function resolveLaunchCandidates() {
   const followArg = `--follow-pid=${process.pid}`;
+  if (PACKAGED_DESKTOP) return [[join(PET_ROOT, DESKTOP_EXE), [followArg]]];
   const candidates = [];
   const venvPyw = join(PET_ROOT, '.venv', 'Scripts', 'pythonw.exe');
   const venvPy = join(PET_ROOT, '.venv', 'bin', 'python');
@@ -1235,7 +1255,7 @@ function resolveLaunchCandidates() {
 function launchPet() {
   return new Promise((resolve) => {
     const mainPy = join(PET_ROOT, 'main.py');
-    if (!existsSync(mainPy)) {
+    if (!hasDesktop(PET_ROOT)) {
       resolve({ ok: false, errorKey: 'launchMissingMain', errorParams: { path: mainPy }, error: `未找到桌宠入口文件: ${mainPy}` });
       return;
     }
@@ -1338,7 +1358,7 @@ function formForModelLabel(label) {
   const s = String(label || '').toLowerCase();
   if (s.includes('neon')) return 'roxy_hat';
   if (s.includes('carbon')) return 'roxy_hatless';
-  if (s.includes('hydrogen') || s.includes('hydergon')) return 'roxy_hatless';
+  if (s.includes('hydrogen')) return 'roxy_hatless';
   if (s.includes('argon')) return 'roxy_neko';
   if (s.includes('claude') || s.includes('opus') || s.includes('sonnet')) return 'roxy_neko';
   return '';
@@ -2034,7 +2054,7 @@ app.api(
   '/api/pet/config',
   async (data) => {
     const patch = data && typeof data === 'object' ? data : {};
-    const agyConfig = updatePetConfig(patch);
+    const agyConfig = await updatePetConfig(patch);
     const bridgePatch = {};
     if (typeof patch.autoLaunchPet === 'boolean') bridgePatch.autoLaunchPet = patch.autoLaunchPet;
     if (typeof patch.checkUpdates === 'boolean') bridgePatch.checkUpdates = patch.checkUpdates;
@@ -2092,7 +2112,7 @@ app.api(
       if (branch !== 'main') {
         return { ok: false, branch, messageKey: 'updWrongBranch', messageParams: { branch }, message: `当前处于分支 ${branch}，请切回 main 后再一键更新` };
       }
-      execFileSync('git', ['pull', '--ff-only', 'origin', 'main'], {
+      execFileSync('git', ['pull', '--ff-only', `${GITHUB_REPO_URL}.git`, 'main'], {
         cwd: PET_ROOT,
         encoding: 'utf-8',
         timeout: 25000,

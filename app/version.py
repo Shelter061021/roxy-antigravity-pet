@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Single version source for the entire project."""
+"""Desktop and Sidecar share the version in the plugin manifest."""
 
-__version__ = "1.0.0"
+import json
+
+from app.paths import AppPaths
+
+
+_manifest = json.loads((AppPaths.discover().bundle_dir / "plugin.json").read_text(encoding="utf-8"))
+__version__ = _manifest["version"]
 VERSION = __version__
 
-APP_NAME = "洛琪希桌宠"
+APP_NAME = _manifest["displayName"]
 APP_NAME_EN = "Roxy Antigravity Pet"

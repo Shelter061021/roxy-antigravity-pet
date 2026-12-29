@@ -254,16 +254,16 @@ export function resolveAiLang(setting = 'auto') {
 }
 
 const DEFAULT_PERSONA_VOICE = {
-  zh: '陪伴开发者写代码的桌面小助手，简洁可爱。',
-  en: 'A cute desktop companion cheering on a developer while coding, concise and warm.',
-  ja: '開発者のコーディングを見守る可愛くて簡潔なデスクトップパートナー。',
+  zh: '洛琪希，认真而温和的水魔术师，安静地陪开发者写代码。',
+  en: 'Roxy, a thoughtful water mage who quietly keeps the developer company.',
+  ja: 'ロキシー。まじめで穏やかな水の魔術師で、開発者の作業を静かに見守る。',
 };
 
 const SITUATION_MAP = {
   zh: {
     turn_done_big: '一个多步复杂编程任务刚刚完成',
     turn_error: 'Agent 运行刚刚出错中断',
-    subagent_many: '同时派出了多个子代理小分身并行干活',
+    subagent_many: '同时派出了多个子代理并行处理任务',
     waiting_user: 'Agent 卡在等待用户确认或回答问题',
     quota_critical: '模型限额快见底了',
     quota_refilled: '模型限额刚刚恢复补满',
@@ -272,7 +272,7 @@ const SITUATION_MAP = {
   en: {
     turn_done_big: 'A complex multi-step coding task just finished',
     turn_error: 'The agent run just hit an error and stopped',
-    subagent_many: 'Multiple subagent mini-clones were dispatched in parallel',
+    subagent_many: 'Multiple subagents were dispatched in parallel',
     waiting_user: 'The agent is waiting for user confirmation or input',
     quota_critical: 'Model quota is nearly depleted',
     quota_refilled: 'Model quota just refilled',
@@ -281,7 +281,7 @@ const SITUATION_MAP = {
   ja: {
     turn_done_big: '複数ステップの複雑なコーディング作業が完了したばかり',
     turn_error: 'エージェントの実行がエラーで中断したばかり',
-    subagent_many: '複数のサブエージェント分身が並列で動き出した',
+    subagent_many: '複数のサブエージェントが並行して作業を始めた',
     waiting_user: 'エージェントがユーザーの確認や返答を待っている',
     quota_critical: 'モデルのクォータ残量が残りわずかになった',
     quota_refilled: 'モデルのクォータが満タンに回復した',
@@ -327,7 +327,8 @@ export class AiCommentEngine {
     const safeLang = lang === 'en' || lang === 'ja' ? lang : 'zh';
     const cacheKey = `${safeLang}:${safeForm}`;
     if (this.voiceCache.has(cacheKey)) return this.voiceCache.get(cacheKey);
-    let info = { speaker: safeForm, voice: DEFAULT_PERSONA_VOICE[safeLang] || DEFAULT_PERSONA_VOICE.zh };
+    const speaker = { zh: '洛琪希', en: 'Roxy', ja: 'ロキシー' }[safeLang];
+    let info = { speaker, voice: DEFAULT_PERSONA_VOICE[safeLang] };
     const candidates = [];
     if (safeLang !== 'zh') {
       candidates.push(join(this.petRoot, 'assets', 'dialogue', 'locales', safeLang, 'forms', `${safeForm}.json`));
@@ -339,7 +340,7 @@ export class AiCommentEngine {
         const parsed = JSON.parse(readFileSync(p, 'utf-8'));
         if (parsed && typeof parsed === 'object') {
           info = {
-            speaker: String(parsed.speaker || safeForm),
+            speaker: String(parsed.speaker || speaker),
             voice: String(parsed.voice || info.voice),
           };
           break;
@@ -394,7 +395,7 @@ export class AiCommentEngine {
         lines.push(`今回のステップ数：${Math.round(Number(facts.steps))}`);
       }
       if (Number.isFinite(Number(facts.subagents)) && Number(facts.subagents) > 0) {
-        lines.push(`稼働中の分身数：${Math.round(Number(facts.subagents))}`);
+        lines.push(`稼働中のサブエージェント数：${Math.round(Number(facts.subagents))}`);
       }
       if (facts.quotaPct != null && Number.isFinite(Number(facts.quotaPct))) {
         lines.push(`残りクォータ：${Math.round(Number(facts.quotaPct))}%`);

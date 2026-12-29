@@ -30,29 +30,14 @@ from .telemetry import LiveSnapshot
 CALM_ACTIONS = frozenset({"IDLE", "BLINK", "GLANCE", "THINKING", "WALKING", "PERCH"})
 
 LINES: dict[str, tuple[str, ...]] = {
-    "hop": ("我去 Antigravity 窗口上面看着！", "跳上去盯着模型干活～"),
-    "wake": ("嗯？开工了？我醒啦！", "Antigravity 动起来了，我也起床！"),
-    "nap": ("Antigravity 好久没动静了，我先眯一会儿。", "没人写代码……那我睡个午觉。"),
-    "tired": ("限额只剩 {quota}% 了，有点没力气……", "哈啊——限额 {quota}%，省着点用吧。"),
-    "recharged": ("限额回满啦，又能放开用了！", "满血复活！限额已经重置。"),
-    "stretch": ("已经连续忙了 {minutes} 分钟，起来伸个懒腰吧～", "{minutes} 分钟没休息了，喝口水再继续？"),
-    "greet": ("Antigravity 上线啦，今天写点什么？", "看到 Antigravity 了，我准备好陪你了！"),
+    "hop": ("唔，换个顺眼点的角落待着吧。",),
+    "wake": ("嗯？又有新事情要忙了吗，我在这里。",),
+    "nap": ("暂时没什么事……那我先打个盹了。",),
+    "tired": ("额度还剩 {quota}%。稍微休息一下，等会儿再继续吧。",),
+    "recharged": ("额度恢复了不少。这下可以放心一些了。",),
+    "stretch": ("已经连续忙了 {minutes} 分钟啦，喝口水活动一下脖子吧。",),
+    "greet": ("嗯，准备开工了吗？需要的话随时叫我。", "今天也慢慢来吧，别太勉强自己。"),
 }
-
-
-@dataclass(frozen=True)
-class WindowTarget:
-    """A window the pet can hop onto (logical Qt coordinates)."""
-
-    handle: int
-    left: int
-    top: int
-    right: int
-    bottom: int
-
-    @property
-    def width(self) -> int:
-        return self.right - self.left
 
 
 @dataclass
@@ -61,18 +46,14 @@ class AutonomyInput:
     snapshot: LiveSnapshot | None
     pet_action: str
     busy: bool  # dragging, falling, a panel open ...
-    perched: bool = False  # currently attached to a window top
     user_idle_seconds: float | None = None
-    window: WindowTarget | None = None
-    can_hop: bool = True
 
 
 @dataclass
 class AutonomyCommand:
-    kind: str  # "action" | "hop" | "say"
+    kind: str  # "action" | "say"
     action: str | None = None
     text: str = ""
-    window: WindowTarget | None = None
     force: bool = False
     reason: str = ""
 
@@ -86,10 +67,8 @@ class AutonomySettings:
     tired_interval: tuple[float, float] = (6 * 60, 11 * 60)
     stretch_after_seconds: float = 90 * 60
     session_gap_seconds: float = 10 * 60
-    hop_cooldown_seconds: float = 10 * 60
     settle_after_busy_seconds: float = 2.5
     greet_after_offline_seconds: float = 60.0
-    perch_linger_seconds: float = 6 * 60
 
 
 @dataclass
@@ -102,12 +81,9 @@ class _State:
     last_stretch_at: float = -1e9
     next_tired_at: float = 0.0
     low_quota: bool = False
-    last_hop_at: float = -1e9
-    hopped_this_run: bool = False
     last_busy_at: float = -1e9
     offline_since: float | None = None
     seen_online: bool = False
-    perch_idle_since: float | None = None
 
 
 class AgyAutonomy:
@@ -196,43 +172,17 @@ class AgyAutonomy:
 
         # ----- run start / stop -----------------------------------------------
         if running and not st.was_running:
-            st.hopped_this_run = False
             if inp.pet_action == "SLEEPING":
                 out.append(AutonomyCommand("action", "WAVE", force=True, reason="wake"))
                 out.append(self._say("wake"))
         if not running and st.was_running and inp.pet_action == "WORKING":
-            out.append(AutonomyCommand("action", "PERCH" if inp.perched else "IDLE", force=True, reason="run_done"))
+            out.append(AutonomyCommand("action", "IDLE", force=True, reason="run_done"))
         st.was_running = running
 
         if running and settled and inp.pet_action in CALM_ACTIONS | {"WORKING"}:
-            if (
-                inp.can_hop
-                and not inp.perched
-                and not st.hopped_this_run
-                and inp.window is not None
-                and now - st.last_hop_at >= cfg.hop_cooldown_seconds
-            ):
-                st.hopped_this_run = True
-                st.last_hop_at = now
-                out.append(AutonomyCommand("hop", window=inp.window, reason="hop"))
-                out.append(self._say("hop"))
-                return out
             if inp.pet_action != "WORKING":
                 out.append(AutonomyCommand("action", "WORKING", reason="work_along"))
             return out
-
-        # After a run the pet keeps sitting on the window edge for a while, then
-        # resumes its ordinary life (which can stroll along the window top).
-        if inp.perched and not running:
-            if st.perch_idle_since is None:
-                st.perch_idle_since = now
-            lingering = now - st.perch_idle_since < cfg.perch_linger_seconds
-            if lingering and settled and inp.pet_action in {"IDLE", "BLINK", "GLANCE"}:
-                out.append(AutonomyCommand("action", "PERCH", reason="perch_idle"))
-            elif not lingering and inp.pet_action == "PERCH":
-                out.append(AutonomyCommand("action", "IDLE", force=True, reason="perch_done"))
-        else:
-            st.perch_idle_since = None
 
         # ----- quota mood -------------------------------------------------------
         quota = snap.quota_remaining_pct
@@ -281,43 +231,3 @@ class AgyAutonomy:
             out.append(AutonomyCommand("action", "SLEEPING", reason="nap"))
             out.append(self._say("nap"))
         return out
-
-
-def plan_hop(
-    *,
-    start_x: float,
-    start_y: float,
-    widget_width: float,
-    widget_height: float,
-    target: WindowTarget,
-    gravity: float,
-    max_speed: float,
-    work_area_top: float,
-    landing_fraction: float = 0.78,
-    apex_clearance: float = 60.0,
-) -> tuple[float, float] | None:
-    """Velocity for a ballistic jump that lands the pet on ``target``'s top edge.
-
-    Returns None when the window is not a usable platform (too narrow, no room
-    above it — e.g. maximized) or the jump would exceed the throw speed limit.
-    """
-    if target.width < max(180.0, widget_width * 0.8):
-        return None
-    land_y = target.top - widget_height  # widget top when feet are on the edge
-    if land_y < work_area_top:
-        return None
-    land_x = target.left + target.width * landing_fraction - widget_width / 2.0
-    land_x = max(target.left + 8.0 - widget_width * 0.3, min(land_x, target.right - 8.0 - widget_width * 0.7))
-    apex_y = min(start_y, land_y) - apex_clearance
-    if apex_y < work_area_top - widget_height * 0.5:
-        apex_y = work_area_top - widget_height * 0.5
-    rise = start_y - apex_y
-    drop = land_y - apex_y
-    if rise <= 0 or drop <= 0:
-        return None
-    vy = -((2.0 * gravity * rise) ** 0.5)
-    t_total = (-vy / gravity) + (2.0 * drop / gravity) ** 0.5
-    vx = (land_x - start_x) / t_total
-    if (vx * vx + vy * vy) ** 0.5 > max_speed:
-        return None
-    return vx, vy

@@ -1,4 +1,4 @@
-"""Illustration-grade QPainter vector particles and dried-fish quota bowl."""
+"""Illustration-grade QPainter vector particles."""
 
 from __future__ import annotations
 
@@ -29,114 +29,9 @@ PASTEL_PALETTE = (
 )
 
 
-def draw_dried_fish(
-    painter: QPainter,
-    x: float,
-    y: float,
-    length: float,
-    angle_deg: float = 0.0,
-    *,
-    flip: bool = False,
-) -> None:
-    """Draw one curled silver-back, warm-belly dried fish (小鱼干) with ink outline."""
-
-    k = max(0.05, length / 62.0)
-    painter.save()
-    painter.translate(x, y)
-    if angle_deg:
-        painter.rotate(angle_deg)
-    painter.scale(-k if flip else k, k)
-
-    body = QPainterPath()
-    body.moveTo(-31.0, 2.0)
-    body.cubicTo(-25.0, -10.0, -6.0, -13.0, 10.0, -7.0)
-    body.quadTo(16.0, -4.5, 20.0, -2.0)
-    body.quadTo(26.0, -7.0, 33.0, -11.0)
-    body.quadTo(29.0, -1.0, 33.0, 8.0)
-    body.quadTo(25.0, 5.0, 20.0, 2.0)
-    body.quadTo(14.0, 6.0, 8.0, 7.5)
-    body.cubicTo(-8.0, 11.5, -24.0, 10.0, -31.0, 2.0)
-    body.closeSubpath()
-
-    skin = QLinearGradient(0.0, -12.0, 0.0, 11.0)
-    skin.setColorAt(0.0, QColor("#7d86bd"))
-    skin.setColorAt(0.42, QColor("#c9cee8"))
-    skin.setColorAt(0.72, QColor("#f7e6bf"))
-    skin.setColorAt(1.0, QColor("#e8b877"))
-
-    painter.setBrush(skin)
-    painter.setPen(QPen(OUTLINE_COLOR, 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-    painter.drawPath(body)
-
-    # Dorsal shine + gill curve clipped inside fish body
-    painter.save()
-    painter.setClipPath(body)
-    shine = QPainterPath()
-    shine.moveTo(-14.0, -6.0)
-    shine.quadTo(0.0, -9.0, 10.0, -4.5)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(QPen(QColor(255, 255, 255, 195), 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    painter.drawPath(shine)
-
-    gill = QPainterPath()
-    gill.moveTo(-16.0, -6.0)
-    gill.quadTo(-12.0, 0.0, -15.0, 7.0)
-    painter.setPen(QPen(QColor(47, 42, 110, 128), 1.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    painter.drawPath(gill)
-    painter.restore()
-
-    # Crisp outlined eye
-    painter.setBrush(QColor("#ffffff"))
-    painter.setPen(QPen(OUTLINE_COLOR, 1.4))
-    painter.drawEllipse(QPointF(-22.5, -1.0), 3.6, 3.6)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(OUTLINE_COLOR)
-    painter.drawEllipse(QPointF(-22.8, -0.8), 1.9, 1.9)
-    painter.restore()
-
-
-def draw_fishbone(painter: QPainter, x: float, y: float) -> None:
-    """All that remains when the dried-fish quota hits 0%."""
-
-    painter.save()
-    painter.translate(x, y)
-    painter.rotate(-4.5)
-    for width, color in ((4.4, OUTLINE_COLOR), (2.0, QColor("#f2eeff"))):
-        painter.setPen(QPen(color, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        painter.drawLine(QPointF(-16.0, 0.0), QPointF(17.0, 0.0))
-        for rib in (-8.0, -1.0, 6.0):
-            painter.drawLine(QPointF(rib + 2.0, -6.0), QPointF(rib - 1.0, 6.0))
-        painter.drawLine(QPointF(17.0, 0.0), QPointF(23.0, -5.0))
-        painter.drawLine(QPointF(17.0, 0.0), QPointF(23.0, 5.0))
-
-    head = QPainterPath()
-    head.moveTo(-24.0, 0.0)
-    head.quadTo(-20.0, -7.0, -14.0, -3.0)
-    head.lineTo(-14.0, 3.0)
-    head.quadTo(-20.0, 7.0, -24.0, 0.0)
-    head.closeSubpath()
-    painter.setBrush(QColor("#f2eeff"))
-    painter.setPen(QPen(OUTLINE_COLOR, 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-    painter.drawPath(head)
-    painter.restore()
-
-
-_STASH_PILE: tuple[tuple[float, float, float, float], ...] = (
-    (-27.0, -8.0, 18.0, 0.90),
-    (-6.0, -12.0, -11.5, 1.00),
-    (17.0, -8.0, 8.0, 0.95),
-    (32.0, -6.0, -26.0, 0.80),
-    (-17.0, -21.0, -24.0, 0.95),
-    (7.0, -24.0, 17.0, 1.00),
-    (25.0, -19.0, -11.5, 0.88),
-    (-5.0, -34.0, 28.5, 0.92),
-    (13.0, -36.0, -20.5, 0.86),
-)
-
-
 @dataclass(slots=True)
 class Particle:
-    kind: str  # sparkle / confetti / heart / sweat / fish / ring / orb / note / z / puff
+    kind: str  # sparkle / confetti / heart / sweat / ring / orb / note / z / puff
     x: float
     y: float
     vx: float
@@ -275,27 +170,6 @@ class ParticleSystem:
                         front=True,
                     )
                 )
-        elif kind == "fish":
-            for idx in range(10):
-                self.particles.append(
-                    Particle(
-                        kind="fish",
-                        x=origin_x + r.uniform(-spread_w * 0.58, spread_w * 0.58),
-                        y=origin_y - r.uniform(22.0, 48.0),
-                        vx=r.uniform(-30.0, 30.0),
-                        vy=r.uniform(12.0, 64.0),
-                        size=r.uniform(24.0, 34.0),
-                        age=-idx * 0.04,
-                        lifetime=r.uniform(1.0, 1.55),
-                        color=QColor("#e8b877"),
-                        rotation=r.uniform(-35.0, 35.0),
-                        vrot=r.uniform(-145.0, 145.0),
-                        gravity=185.0,
-                        front=(idx % 2 == 0),
-                        flip=(idx % 2 == 0),
-                    )
-                )
-            self.emit("sparkles", origin_x=origin_x, origin_y=origin_y, spread_w=spread_w)
         elif kind == "notes":
             for idx in range(4):
                 self.particles.append(
@@ -427,57 +301,6 @@ class ParticleSystem:
             self.particles = self.particles[-self.MAX_PARTICLES :]
         return max(0, added)
 
-    def emit_relay(
-        self,
-        *,
-        from_side: int,
-        target_x: float,
-        target_y: float,
-        spread_w: float = 110.0,
-        accent: str = "#c084fc",
-    ) -> int:
-        """Emit glowing data/energy orbs flowing from a subagent's side into the host pet."""
-        if not self.enabled or self.reduced_motion:
-            return 0
-        before = len(self.particles)
-        r = self.rng
-        side = -1 if from_side < 0 else 1
-        start_x = target_x + side * max(56.0, spread_w * 0.54)
-        accent_color = QColor(accent)
-        if not accent_color.isValid():
-            accent_color = QColor("#c084fc")
-        palette = (accent_color, QColor("#8fd8ff"), QColor("#ffe08a"))
-        for idx in range(6):
-            lifetime = r.uniform(0.52, 0.78)
-            sx = start_x + r.uniform(-10.0, 10.0)
-            sy = target_y + r.uniform(-22.0, 22.0)
-            dx = target_x - sx
-            dy = (target_y - 8.0) - sy
-            gravity = 55.0
-            vx = dx / lifetime
-            vy = (dy - 0.5 * gravity * lifetime * lifetime) / lifetime
-            self.particles.append(
-                Particle(
-                    kind="orb" if idx % 2 == 0 else "sparkle",
-                    x=sx,
-                    y=sy,
-                    vx=vx,
-                    vy=vy,
-                    size=r.uniform(7.0, 11.0),
-                    age=-idx * 0.055,
-                    lifetime=lifetime,
-                    color=palette[idx % len(palette)],
-                    rotation=r.uniform(0.0, 90.0),
-                    vrot=r.uniform(-140.0, 140.0),
-                    gravity=gravity,
-                    front=True,
-                )
-            )
-        added = len(self.particles) - before
-        if len(self.particles) > self.MAX_PARTICLES:
-            self.particles = self.particles[-self.MAX_PARTICLES :]
-        return max(0, added)
-
     def update(self, dt: float) -> None:
         if dt <= 0:
             return
@@ -544,8 +367,6 @@ class ParticleSystem:
                 self._draw_heart(painter, p.size, p.color)
             elif p.kind == "sweat":
                 self._draw_sweat(painter, p.size, p.color)
-            elif p.kind == "fish":
-                draw_dried_fish(painter, 0.0, 0.0, p.size, 0.0, flip=p.flip)
             elif p.kind == "ring":
                 radius = p.size + progress * 34.0
                 pen = QPen(p.color, 2.2)

@@ -9,7 +9,7 @@ from datetime import datetime
 
 from app.i18n import get_language, tr
 from app.i18n_lines import GREETING_LINES, REACTION_LINES, REACTION_TOOL_STATUS
-from .characters import form_for_model_label
+from .characters import form_by_id, form_for_model_label
 from .telemetry import LiveSnapshot, format_reset_countdown, format_tokens, parse_iso_ms
 
 
@@ -33,320 +33,102 @@ TOOL_STATUS_NAMES: dict[str, str] = {
 
 LINES: dict[str, tuple[str, ...]] = {
     "started": (
-        "Antigravity 开始干活了，我在旁边盯着 token。",
-        "新一轮推理启动，起飞！",
-        "模型在思考，我帮你数 token/s。",
+        "开始了吗？那我也稍微打起精神吧。",
+        "正在思考中呢……那我先安静看着。",
     ),
     "finished": (
-        "这一轮跑完了，共 {total} tokens。",
-        "回复完成～本轮共 {total} tokens。",
-        "落地成功！本轮 {total} tokens，平均 {rate} tok/s。",
+        "这一轮结束了，一共 {total} tokens。辛苦了。",
+        "这一轮用了 {total} tokens，平均 {rate} tok/s。先看看结果吧。",
+        "总算告一段落了，先检查一下结果吧。",
     ),
     "turn_error": (
-        "哎呀，刚才那轮出错中断了，我们一起看看报错吧。",
-        "好像翻车了……别急，我陪你排查！",
+        "出了点问题呢。先看看报错，再慢慢处理。",
+        "偶尔出错也没关系，先找到原因吧。",
+        "别急，检查一下刚才的步骤。",
     ),
     "waiting": (
-        "喂喂，Antigravity 卡在等你确认或回复啦！",
-        "那边有确认弹窗/提问在等你哦～",
+        "那边好像在等你确认。",
+        "有件事需要你做决定，先看一下吧。",
+        "似乎要等你的回复才能继续。",
     ),
     "subagent_start": (
-        "召唤出小分身帮忙干活啦！",
-        "子代理小分身就位，人多力量大！",
+        "又有一位帮手开始忙了呢。",
+        "多了个帮手，分头做事也不错。",
     ),
     "subagent_many": (
-        "哇，同时派出 {count} 个小分身！排面拉满～",
-        "{count} 个小分身并行开工，效率起飞！",
+        "现在有 {count} 位帮手在工作，看来要分头处理。",
+        "已经有 {count} 位帮手了，记得最后核对结果。",
     ),
-    "subagent_done": (
-        "辛苦啦 {name}，成果我收下啦～",
-        "{name} 交卷成功！配合满分～",
-        "太棒了，{name} 顺顺利利收工啦！",
+    "fast": (
+        "{rate} tok/s……真快啊，文字几乎是一瞬间流出来的。",
+        "这次有 {rate} tok/s 呢，比我记笔记快多了。",
     ),
-    "subagent_cheer": (
-        "喂，摸完 {name} 也要多摸摸我才行～",
-        "谢谢帮我给 {name} 打气呀！",
-        "{name} 被夸得干劲翻倍啦～",
+    "quota_low": (
+        "提醒一下哦，额度还剩 {quota}%，接下来可以稍微收着点用。",
+        "还剩 {quota}% 的额度，先处理要紧的事吧。",
     ),
-    "subagent_report": (
-        "收到 {name} 的汇报：{title}！",
-        "了解啦 {name}，{title} 交给我衔接～",
+    "quota_critical": (
+        "额度只剩 {quota}%，接下来要谨慎一点。重置时间：{reset}。",
+        "只剩 {quota}% 了。先缓一缓吧，重置时间：{reset}。",
     ),
-    "subagent_high_five": (
-        "和 {name} 击掌成功！合作无间～",
-        "贴贴！我和 {name} 默契拉满～",
-        "耶！和 {name} 并肩作战效率起飞！",
-    ),
-    "subagent_group_cheer": (
-        "全员干劲拉满，一起冲鸭！",
-        "我和小分身合体共舞，势不可挡！",
-    ),
-    "subagent_relay": (
-        "收到 {name} 传来的线索啦～",
-        "干得漂亮 {name}，我来整合！",
-        "信号同步完毕，继续推进～",
-    ),
-    "subagent_pet_rub": (
-        "哇，{name} 被揉得呼噜呼噜的～",
-        "揉完 {name} 记得也揉揉我呀～",
-    ),
-    "subagent_trick": (
-        "拍手！{name} 这招表演满分～",
-        "哇！{name} 转圈圈好可爱～",
-    ),
-    "subagent_gift_share": (
-        "哇，谢谢 {name} 送的小礼物！",
-        "收到 {name} 的小鱼干啦，干劲满血～",
-    ),
-    "subagent_clone_buddy": (
-        "哈哈，{name} 和同伴配合得真默契～",
-        "大家击掌贴贴，团队氛围满分！",
-    ),
-    "subagent_clone_chat": (
-        "咦，{name} 们在交流什么小秘密呀～",
-        "听到你们互相打气，我也更有劲啦！",
-    ),
-    "subagent_host_pat": (
-        "摸摸 {name} 的小脑袋，辛苦啦～",
-        "乖啦乖啦，{name} 今天表现满分～",
-        "姐姐给你摸摸头，干完活一起吃小鱼干！",
-    ),
-    "subagent_clone_train": (
-        "呜呜——姐姐当火车头，小分身们排好队跟紧出发啦！",
-        "小小巡游列车启程，大家排好队跟我一起走～",
-    ),
-    "subagent_clone_wave": (
-        "轮到姐姐收尾啦，大家的人浪接力大成功！",
-        "哇！全员人浪整齐起飞，士气满分～",
-    ),
-    "subagent_snack_party": (
-        "发小鱼干啦！辛苦的小分身们快来补充能量～",
-        "姐姐请客，排排坐吃小鱼干歇会儿～",
-    ),
-    "subagent_group_huddle": (
-        "哇哇！被小分身们团团抱住啦，好暖和～",
-        "大家贴得这么紧，姐姐瞬间满血复活！",
-    ),
-    "subagent_twin_mirror": (
-        "哇！同款 {name} 双子镜面舞，同步率满分～",
-        "一模一样的 {name} 们太默契啦，效率双倍起飞！",
-    ),
-    "subagent_mini_me_mimic": (
-        "呀！迷你版 {name} 跟我摆同款姿势，太可爱啦～",
-        "大小 {name} 同框干活，姐姐干劲拉满！",
-    ),
-    "subagent_tea_party": (
-        "工作间隙开场桌面下午茶会！大家快来喝杯热茶～",
-        "叮～奶油小圆桌摆好啦，尝尝草莓蛋糕补充能量！",
-    ),
-    "subagent_tea_party_interact": (
-        "再来一杯暖花果茶，点心管够哦～",
-        "叮～刚切好的草莓蛋糕，大家趁热吃！",
-    ),
-    "subagent_campfire_night": (
-        "点起暖暖小篝火，加班夜里烤串棉花糖歇会儿～",
-        "围着小火堆聊聊天，夜深了也不孤单！",
-    ),
-    "subagent_campfire_night_interact": (
-        "火苗更旺啦，小心棉花糖别烤焦哦～",
-        "添块暖柴，整张桌面都暖烘烘的啦！",
-    ),
-    "subagent_art_studio": (
-        "桌面小画室开张！大家这是要给姐姐画肖像吗～",
-        "好呀，姐姐摆好姿势，记得画得亮晶晶的！",
-    ),
-    "subagent_art_studio_interact": (
-        "哇，这幅肖像画得超像我！姐姐珍藏起来～",
-        "太厉害啦，每换一幅都比上一幅更可爱！",
-    ),
-    "subagent_cloud_nap": (
-        "软乎乎云朵窝铺好啦，大家一起小憩片刻吧～",
-        "盖上星星小被子，打个盹再继续精神满满！",
-    ),
-    "subagent_cloud_nap_interact": (
-        "轻轻帮大家掖好小被角，好梦哦～",
-        "云朵拍得更蓬松啦，呼噜呼噜真舒服～",
-    ),
-    "subagent_cloud_nap_wake": (
-        "呼——小憩完精神满格，继续一起推进吧！",
-        "伸个懒腰，睡完一觉效率翻倍～",
-    ),
-    "playmate_summon": (
-        "闲着没事，摇来 {names} 陪我玩会儿～",
-        "叮！随机召唤出 {names} 来串门啦～",
-        "摸鱼时间！叫来 {names} 一起玩～",
-    ),
-    "playmate_add": (
-        "越热闹越好！欢迎 {names} 加入派对～",
-        "叮！又摇来 {names} 一起玩啦～",
-    ),
-    "playmate_done": (
-        "拜拜啦 {name}，下次闲了再一起玩～",
-        "今天和 {name} 玩得好开心，回见！",
-        "{name} 回口袋休息啦，下次再约～",
-    ),
-    "playmate_cheer": (
-        "喂，摸完 {name} 也要顺手摸摸我呀～",
-        "哈哈，{name} 被你逗得好开心！",
-    ),
-    "playmate_report": (
-        "好呀好呀，和 {name} 一起{title}！",
-        "嗯嗯，我也喜欢和 {name} {title}～",
-    ),
-    "playmate_high_five": (
-        "和 {name} 击掌贴贴！摸鱼搭子满分～",
-        "耶！和 {name} 玩得超开心～",
-    ),
-    "playmate_group_cheer": (
-        "闲时小派对！大家一起蹦起来～",
-        "和随机小分身们开趴体啦！",
-    ),
-    "playmate_relay": (
-        "接住啦 {name}！我也回你一颗星星～",
-        "哈哈 {name} 好调皮，再来一次！",
-    ),
-    "playmate_pet_rub": (
-        "哇，{name} 被揉得眼睛都眯起来啦～",
-        "偏心！揉完 {name} 也要多揉揉我～",
-    ),
-    "playmate_trick": (
-        "拍手拍手！{name} 转圈圈超可爱～",
-        "哇！{name} 还会变小花样呢，再来一个！",
-    ),
-    "playmate_gift_share": (
-        "哇，谢谢 {name} 塞给我的小礼物！",
-        "收到 {name} 的小鱼干啦，贴贴～",
-    ),
-    "playmate_clone_buddy": (
-        "哈哈，{name} 和同伴贴贴得好开心～",
-        "姐妹们玩得这么热闹，带我一个呀！",
-    ),
-    "playmate_clone_chat": (
-        "咦，我好像听到 {name} 在偷偷夸我～",
-        "你们俩聊什么悄悄话呢，也告诉我嘛！",
-    ),
-    "playmate_host_pat": (
-        "摸摸 {name} 的小脑袋，乖啦～",
-        "揉揉 {name}，今天也要开开心心的～",
-        "来，姐姐给你摸摸头，贴贴～",
-    ),
-    "playmate_clone_train": (
-        "呜呜——姐姐当火车头，大家排好队跟紧咯～",
-        "小小列车出发咯，跟紧姐姐一起巡游吧！",
-    ),
-    "playmate_clone_wave": (
-        "轮到姐姐收尾啦，人浪接力大成功！",
-        "哇！大家的人浪好整齐，耶——！",
-    ),
-    "playmate_snack_party": (
-        "发小鱼干啦！大家排排坐一起来吃～",
-        "姐姐请客！小鱼干管够，慢慢吃哦～",
-    ),
-    "playmate_group_huddle": (
-        "哇哇！被小分身们团团抱住啦～",
-        "好暖和呀，大家贴得这么紧好幸福～",
-    ),
-    "playmate_twin_mirror": (
-        "哇！双胞胎 {name} 跳镜面舞，姐姐眼花啦～",
-        "同步率拉满！哪只才是真正的 {name} 呀～",
-        "一模一样的 {name} 们，双倍可爱暴击！",
-    ),
-    "playmate_mini_me_mimic": (
-        "呀！迷你版我自己也太可爱了吧～",
-        "大小 {name} 同框！姐姐都忍不住想捏捏脸～",
-        "喂喂，学我摆姿势学得也太像啦！",
-    ),
-    "playmate_tea_party": (
-        "叮～桌面下午茶会开张，大家快围坐喝茶！",
-        "红茶配草莓蛋糕，和大家一起最甜啦～",
-    ),
-    "playmate_tea_party_interact": (
-        "再来一杯热花果茶，点心管够哦～",
-        "哇，谢谢帮大家续杯！茶香飘满桌面啦～",
-    ),
-    "playmate_campfire_night": (
-        "点起暖暖小篝火，今晚一起烤棉花糖聊八卦吧～",
-        "围着火堆看星星，夜色都变温柔啦～",
-    ),
-    "playmate_campfire_night_interact": (
-        "火苗更旺啦，小心棉花糖别烤焦哦～",
-        "咔嚓添块新柴，烤出的棉花糖外焦里嫩！",
-    ),
-    "playmate_art_studio": (
-        "诶？大家支起小画架要给我画肖像吗，那我摆好姿势！",
-        "桌面小画室开张～记得把姐姐画得可爱一点哦！",
-    ),
-    "playmate_art_studio_interact": (
-        "哇画得超像我！姐姐要贴在最显眼的地方～",
-        "锵锵～又出新作啦，大家都是天才小画手！",
-    ),
-    "playmate_cloud_nap": (
-        "软乎乎云朵午睡窝铺好啦，大家团在一起打个盹吧～",
-        "云朵垫子好松软，盖上星星小被子好安心～",
-    ),
-    "playmate_cloud_nap_interact": (
-        "帮大家把星星小被盖严实啦，做个甜梦哦～",
-        "云朵拍得软绵绵的，姐姐也想眯一会儿啦～",
-    ),
-    "playmate_cloud_nap_wake": (
-        "呼——和大家睡得好香，伸个懒腰精神满格啦～",
-        "醒啦醒啦，云朵午睡窝也太舒服了吧！",
-    ),
-    "fast": ("好快！{rate} tok/s，反重力加速中。", "{rate} tok/s，风都追不上。"),
-    "quota_low": ("限额只剩 {quota}% 了，省着点用哦。", "提醒：当前模型限额 {quota}%。"),
-    "quota_critical": ("限额快见底了（{quota}%），{reset}。", "只剩 {quota}% 限额！{reset}"),
     "quota_reset_soon": (
-        "小鱼干马上补货！限额 {reset}～",
-        "坚持一下，限额 {reset}，马上满血！",
+        "额度快要重置了，{reset}。稍微等等吧。",
+        "不用太着急。额度即将重置，{reset}。",
     ),
     "quota_refilled": (
-        "限额补满啦（{quota}%）！干活能量回满～",
-        "耶！小鱼干到账，限额恢复到 {quota}%！",
+        "额度回升到 {quota}% 了，可以放心一些了。",
+        "现在额度有 {quota}% 了。先安排一下接下来的事吧。",
     ),
     "context_high": (
-        "上下文已经用了 {ctx}%，可以考虑开新会话了。",
-        "上下文窗口 {ctx}% 了，我有点挤。",
+        "上下文已经用了 {ctx}%。先记下要点，再考虑换个新对话吧。",
+        "积累的内容已经不少了，上下文用了 {ctx}%。",
     ),
-    "form": ("检测到 {model}，切换成 {form} 形态！", "{model} 上线，{form} 形态就位。"),
-    "offline": ("Antigravity 好像没开，我先自己玩会儿。",),
-    "update": ("GitHub 上有新版本 v{version} 啦，可以在侧边栏点一下更新哦～",),
-    "update_commit": ("GitHub 主分支有新提交（{sha}）啦，侧边栏可以一键拉取更新～",),
+    "form": ("换好了，现在是 {form}。",),
+    "offline": ("暂时收不到那边的消息，我先看看书吧。",),
+    "update": (
+        "有新版本 {version} 了，有空的话可以去看看。",
+        "新版本是 {version}，忙完再更新也不迟。",
+    ),
+    "update_commit": (
+        "似乎有新的改动（{sha}）。有空再更新吧。",
+        "发现新的提交 {sha}，等方便的时候再看看。",
+    ),
 }
 
 # Solar-calendar fixed holidays: (month, day) -> (id, greeting)
 _FIXED_FESTIVALS: dict[tuple[int, int], tuple[str, str]] = {
-    (1, 1): ("newyear", "元旦快乐！新年新代码，零 bug 起步～"),
-    (10, 1): ("national", "国庆快乐！放假也别忘了好好休息哦～"),
-    (10, 31): ("halloween", "不给小鱼干就捣蛋！万圣节快乐～"),
-    (12, 25): ("christmas", "圣诞快乐！送你一份热乎乎的圣诞礼物～"),
+    (1, 1): ("newyear", "新年快乐。希望今年能学到更多有趣的东西。"),
+    (10, 1): ("national", "假日快乐。今天可以给自己一点休息时间。"),
+    (10, 31): ("halloween", "万圣节快乐。嗯，今天的糖果似乎格外多呢。"),
+    (12, 25): ("christmas", "圣诞快乐。愿今天也能过得温暖一些。"),
 }
 
 # Lunar festivals mapped to solar (year, month, day) for 2025-2030.
 _LUNAR_FESTIVALS: dict[tuple[int, int, int], tuple[str, str]] = {
-    (2025, 1, 29): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2025, 2, 12): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2025, 5, 31): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2025, 10, 6): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
-    (2026, 2, 17): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2026, 3, 3): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2026, 6, 19): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2026, 9, 25): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
-    (2027, 2, 6): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2027, 2, 20): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2027, 6, 9): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2027, 9, 15): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
-    (2028, 1, 26): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2028, 2, 9): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2028, 5, 28): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2028, 10, 3): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
-    (2029, 2, 13): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2029, 2, 27): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2029, 6, 16): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2029, 9, 22): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
-    (2030, 2, 3): ("spring", "春节快乐！新年万事顺意，代码一次跑通～"),
-    (2030, 2, 17): ("lantern", "元宵节快乐！记得吃碗汤圆再写代码～"),
-    (2030, 6, 5): ("dragonboat", "端午安康！甜粽还是咸粽，我都喜欢～"),
-    (2030, 9, 12): ("midautumn", "中秋快乐！今晚月亮圆圆的，早点休息哦～"),
+    (2025, 1, 29): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2025, 2, 12): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2025, 5, 31): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2025, 10, 6): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
+    (2026, 2, 17): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2026, 3, 3): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2026, 6, 19): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2026, 9, 25): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
+    (2027, 2, 6): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2027, 2, 20): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2027, 6, 9): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2027, 9, 15): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
+    (2028, 1, 26): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2028, 2, 9): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2028, 5, 28): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2028, 10, 3): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
+    (2029, 2, 13): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2029, 2, 27): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2029, 6, 16): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2029, 9, 22): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
+    (2030, 2, 3): ("spring", "新年好。祝你和家人平安顺利。"),
+    (2030, 2, 17): ("lantern", "元宵节快乐。有机会的话，也想尝尝汤圆。"),
+    (2030, 6, 5): ("dragonboat", "端午安康。听说这个节日有很特别的食物呢。"),
+    (2030, 9, 12): ("midautumn", "中秋快乐。今晚有空的话，一起看看月亮吧。"),
 }
 
 
@@ -370,16 +152,16 @@ def greeting_for_moment(dt: datetime | None = None, *, lang: str | None = None) 
         return kind, _loc(kind, fixed[1]), "confetti"
     hour = now.hour
     if 1 <= hour < 5:
-        return "late_night", _loc("late_night", "已经凌晨啦，快去睡觉吧，明天再继续～"), "sweat"
+        return "late_night", _loc("late_night", "已经是深夜了，剩下的明天再继续吧。"), "sweat"
     if 5 <= hour < 11:
-        return "morning", _loc("morning", "早安！新的一天，一起把今天的任务稳稳拿下～"), "sparkles"
+        return "morning", _loc("morning", "早上好，今天也慢慢开始吧。"), "sparkles"
     if 11 <= hour < 14:
-        return "noon", _loc("noon", "中午好呀，记得按时吃午饭别饿着！"), None
+        return "noon", _loc("noon", "差不多到午饭时间了，先把手上的事放一放吧。"), None
     if 14 <= hour < 18:
-        return "afternoon", _loc("afternoon", "下午好～泡杯茶或咖啡，状态拉满！"), None
+        return "afternoon", _loc("afternoon", "下午好。这个时候喝杯茶应该很不错。"), None
     if 18 <= hour < 23:
-        return "evening", _loc("evening", "晚上好！辛苦一天啦，今晚也陪着你。"), "sparkles"
-    return "night", _loc("night", "夜深啦，注意保护眼睛，收完这波早点休息哦。"), None
+        return "evening", _loc("evening", "晚上好，今天也辛苦了。"), "sparkles"
+    return "night", _loc("night", "天色已经很晚了。找个合适的地方收尾吧。"), None
 
 
 @dataclass
@@ -412,6 +194,7 @@ class ReactionTracker:
         self._was_offline = False
         self._last_cumulative_tokens: int | None = None
         self._turn_start_tokens: int | None = None
+        self._last_tool_category = ""
         self._overrides: dict[str, tuple[str, ...]] = {}
         self.lines: dict[str, tuple[str, ...]] = dict(LINES)
 
@@ -479,16 +262,18 @@ class ReactionTracker:
             if not self._was_offline and self._last_running is not None and self._ready("offline", now, 600):
                 reactions.append(Reaction("offline", self._line("offline")))
             self._was_offline = True
+            self._last_tool_category = ""
             return reactions
         self._was_offline = False
 
         if follow_model:
             target = form_for_model_label(snapshot.model_for_form)
             if target and target != current_form and target != self._last_form:
+                form_label = form_by_id(target).name
                 reactions.append(
                     Reaction(
                         "form",
-                        self._line("form", model=snapshot.model_for_form, form=target.capitalize()),
+                        self._line("form", model=snapshot.model_for_form, form=form_label),
                         "HAPPY",
                         form=target,
                         particle="sparkles",
@@ -509,7 +294,8 @@ class ReactionTracker:
                 )
                 self._turn_start_tokens = baseline
                 if self._ready("started", now, 45):
-                    reactions.append(Reaction("started", self._line("started"), "WORKING"))
+                    text = self._line("started") if progress_bubbles else ""
+                    reactions.append(Reaction("started", text, "WORKING"))
             elif snapshot.running and self._last_running:
                 if self._turn_start_tokens is None:
                     self._turn_start_tokens = cur_tokens
@@ -527,14 +313,29 @@ class ReactionTracker:
                     )
                     rate = snapshot.avg_decode_tps or snapshot.display_rate or 0
                     if (turn_tokens > 0 or baseline is None or cur_tokens == 0) and self._ready("finished", now, 30):
+                        text = self._line("finished", total=format_tokens(turn_tokens), rate=f"{rate:.0f}") if progress_bubbles else ""
                         reactions.append(
                             Reaction(
                                 "finished",
-                                self._line("finished", total=format_tokens(turn_tokens), rate=f"{rate:.0f}"),
+                                text,
                                 "CELEBRATE",
                                 particle="confetti",
                             )
                         )
+        category = snapshot.latest_tool_category.strip().lower() if snapshot.running else ""
+        if (
+            progress_bubbles
+            and same_conversation
+            and snapshot.running
+            and self._last_running
+            and category != self._last_tool_category
+            and category != "asking"
+            and not snapshot.waiting_for_user
+            and (line := tool_status_name(category))
+            and self._ready("progress", now, 20)
+        ):
+            reactions.append(Reaction("progress", line))
+        self._last_tool_category = category
         self._last_running = snapshot.running
         self._last_conversation = snapshot.conversation_id
         self._last_cumulative_tokens = cur_tokens
@@ -544,7 +345,7 @@ class ReactionTracker:
             reactions.append(Reaction("waiting", self._line("waiting"), "WAITING_USER", particle="alert"))
         self._was_waiting = bool(snapshot.waiting_for_user)
 
-        # Active subagent clones
+        # Active subagents
         sub_count = len(snapshot.active_subagents)
         if sub_count >= 2 and self._last_subagent_count < 2:
             if self._ready("subagent_many", now, 180):
@@ -602,7 +403,7 @@ class ReactionTracker:
                         "quota_refilled",
                         self._line("quota_refilled", quota=f"{quota:.0f}"),
                         "QUOTA_GIFT",
-                        particle="fish",
+                        particle="sparkles",
                     )
                 )
 

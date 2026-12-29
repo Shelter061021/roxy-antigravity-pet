@@ -6,8 +6,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from settings.config import config_write_lock
 
-APP_DATA_DIR_NAME = "AgyDesktopPet"
+APP_DATA_DIR_NAME = "RoxyAntigravityPet"
+LEGACY_DATA_DIR_NAME = "AgyDesktopPet"
 
 
 @dataclass(frozen=True)
@@ -31,7 +33,7 @@ class AppPaths:
         """Writable per-user data, even when the app is installed read-only."""
         override = os.environ.get("AGY_PET_DATA_DIR")
         if override:
-            return Path(override).expanduser().resolve()
+            return (self.app_dir / Path(override).expanduser()).resolve()
         if getattr(sys, "frozen", False):
             local_app_data = os.environ.get("LOCALAPPDATA")
             if local_app_data:
@@ -46,15 +48,26 @@ class AppPaths:
         self.updates_dir.mkdir(parents=True, exist_ok=True)
 
     def migrate_legacy_user_data(self) -> None:
-        """Move pre-installer portable settings into LocalAppData once."""
+        """Keep existing portable and per-user settings when changing data directories."""
         if self.data_dir.resolve() == self.app_dir.resolve():
             return
         self.ensure_user_dirs()
-        for name in ("config.json", "pet_state.json"):
-            source = self.app_dir / name
-            target = self.data_dir / name
-            if source.is_file() and not target.exists():
-                shutil.copy2(source, target)
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        sources = [self.app_dir]
+        if getattr(sys, "frozen", False) and local_app_data:
+            sources.insert(0, Path(local_app_data) / LEGACY_DATA_DIR_NAME)
+        with config_write_lock(self.config_path):
+            for name in ("config.json", "config.json.bak", "pet_state.json", "pet_state.json.bak", "usage_ledger.json"):
+                target = self.data_dir / name
+                if target.exists():
+                    continue
+                for directory in sources:
+                    source = directory / name
+                    if source.is_file():
+                        temporary = target.with_suffix(target.suffix + ".migrate")
+                        shutil.copy2(source, temporary)
+                        temporary.replace(target)
+                        break
 
     @property
     def config_path(self) -> Path:
@@ -98,7 +111,7 @@ class AppPaths:
 
     @property
     def characters_root(self) -> Path:
-        """Character folders (carbon/, hydergon/, neon/) live at the project root."""
+        """Roxy's form folders live at the bundle root."""
         return self.bundle_dir
 
     @property

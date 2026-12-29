@@ -61,14 +61,24 @@ class TelemetryService(QObject):
             try:
                 snapshot = self.collector.live_snapshot(self.pinned_conversation)
                 self.last_snapshot = snapshot
-                self.live_updated.emit(snapshot)
-                if self._report_requested:
+                if self._stop.is_set():
+                    break
+                try:
+                    self.live_updated.emit(snapshot)
+                except RuntimeError:
+                    break
+                if self._report_requested and not self._stop.is_set():
                     self._report_requested = False
                     report = self.collector.meter_report(
                         include_subagents=self.include_subagents,
                         pinned_id=self.pinned_conversation,
                     )
-                    self.report_ready.emit(report)
+                    if self._stop.is_set():
+                        break
+                    try:
+                        self.report_ready.emit(report)
+                    except RuntimeError:
+                        break
             except Exception:  # never let telemetry kill the pet
                 LOGGER.exception("telemetry poll failed")
             self._wake.wait(self.interval_for(self.last_snapshot))

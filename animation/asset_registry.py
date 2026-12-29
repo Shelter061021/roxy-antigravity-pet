@@ -55,7 +55,7 @@ class AssetRegistry:
         """Load a character manifest.
 
         ``assets_dir`` is either a classic ``assets`` folder or a character
-        folder (``carbon/``, ``neon/``...).  Character manifests only describe
+        folder such as ``roxy_hatless/``. Character manifests only describe
         frames; their ``actions``/``fallbacks`` come from ``base_manifest``.
         Frame paths are written as ``assets/processed/...`` and are resolved
         relative to the character folder when that folder holds them.

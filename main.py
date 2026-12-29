@@ -20,7 +20,7 @@ def main() -> None:
             from PySide6.QtWidgets import QApplication, QMessageBox
 
             application = QApplication.instance() or QApplication(sys.argv)
-            QMessageBox.critical(None, "AGY 桌宠出错", str(error))
+            QMessageBox.critical(None, f"{APP_NAME}出错", str(error))
         except Exception:
             pass
         raise

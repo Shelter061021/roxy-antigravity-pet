@@ -10,8 +10,8 @@
     zh: {
       htmlLang: 'zh-CN',
       timeLocale: 'zh-CN',
-      pageTitle: 'AGY 桌宠',
-      brandTitle: 'AGY 桌宠',
+      pageTitle: '洛琪希桌宠',
+      brandTitle: '洛琪希桌宠',
       statusChecking: '正在检测桌宠状态…',
       statusRunning: '桌宠运行中（配置实时热同步）',
       statusStopped: '桌宠未运行',
@@ -22,7 +22,7 @@
       tipUpdateVer: '发现新版本 v{ver}（当前 v{local}），点击自动更新',
       btnUpdating: '更新中…',
       btnGithubLabel: '打开 GitHub 仓库',
-      btnGithubTitle: '打开 GitHub 仓库 (Gengetau/antigravity-pet)',
+      btnGithubTitle: '打开 GitHub 仓库 (Shelter061021/roxy-antigravity-pet)',
       btnLaunchDefault: '启动 / 唤醒',
       btnFocusPet: '唤醒窗口',
       btnStartPet: '启动桌宠',
@@ -52,10 +52,9 @@
       optHudEnabled: '显示 HUD 悬浮条',
       optHudHover: '悬停桌宠时显示 HUD（平时隐藏）',
       optHudLocked: '锁定悬浮坐标',
-      optAutonomy: '自主爬窗与互动',
+      optAutonomy: '自主待机与陪伴互动',
       optReactions: '对速率/限额做出反应',
       optProgressBubbles: '阶段成果气泡弹窗（播报进展与完成节点）',
-      optClones: '显示子代理小分身（复用角色素材）',
       optParticles: '互动与反应粒子特效',
       optEdgeDock: '贴边藏身与鼠标探头',
       optAiComments: 'AI 活台词（走本地最省档额度）',
@@ -109,8 +108,8 @@
     en: {
       htmlLang: 'en',
       timeLocale: 'en-US',
-      pageTitle: 'AGY Pet',
-      brandTitle: 'AGY Pet',
+      pageTitle: 'Roxy Pet',
+      brandTitle: 'Roxy Pet',
       statusChecking: 'Checking pet status…',
       statusRunning: 'Pet running (live hot-sync)',
       statusStopped: 'Pet not running',
@@ -121,7 +120,7 @@
       tipUpdateVer: 'New release v{ver} available (current v{local}). Click to update.',
       btnUpdating: 'Updating…',
       btnGithubLabel: 'Open GitHub repository',
-      btnGithubTitle: 'Open GitHub repository (Gengetau/antigravity-pet)',
+      btnGithubTitle: 'Open GitHub repository (Shelter061021/roxy-antigravity-pet)',
       btnLaunchDefault: 'Launch / Focus',
       btnFocusPet: 'Focus Pet',
       btnStartPet: 'Launch Pet',
@@ -151,10 +150,9 @@
       optHudEnabled: 'Show HUD Bar',
       optHudHover: 'Show HUD on pet hover only',
       optHudLocked: 'Lock floating HUD position',
-      optAutonomy: 'Autonomous climbing & interactions',
+      optAutonomy: 'Autonomous idle & companion actions',
       optReactions: 'React to speed & quota changes',
       optProgressBubbles: 'Milestone progress popups (agent reports & steps)',
-      optClones: 'Show subagent mini-clones',
       optParticles: 'Interaction & reaction particles',
       optEdgeDock: 'Edge hiding & cursor peeking',
       optAiComments: 'AI Live Quips (uses cheapest local tier)',
@@ -208,8 +206,8 @@
     ja: {
       htmlLang: 'ja',
       timeLocale: 'ja-JP',
-      pageTitle: 'AGY ペット',
-      brandTitle: 'AGY ペット',
+      pageTitle: 'ロキシーペット',
+      brandTitle: 'ロキシーペット',
       statusChecking: 'ペット状態を確認中…',
       statusRunning: '稼働中（設定リアルタイム同期）',
       statusStopped: '未起動',
@@ -220,7 +218,7 @@
       tipUpdateVer: '新バージョン v{ver} あり（現在 v{local}）。クリックで自動更新',
       btnUpdating: '更新中…',
       btnGithubLabel: 'GitHub リポジトリを開く',
-      btnGithubTitle: 'GitHub リポジトリを開く (Gengetau/antigravity-pet)',
+      btnGithubTitle: 'GitHub リポジトリを開く (Shelter061021/roxy-antigravity-pet)',
       btnLaunchDefault: '起動 / 表示',
       btnFocusPet: '前面に表示',
       btnStartPet: 'ペット起動',
@@ -250,10 +248,9 @@
       optHudEnabled: 'HUD バーを表示',
       optHudHover: 'ペットにホバー時のみ HUD 表示',
       optHudLocked: 'フロート位置をロック',
-      optAutonomy: '自律的な窓登り・アクション',
+      optAutonomy: '自律待機・お供アクション',
       optReactions: '速度やクォータ変化に反応',
       optProgressBubbles: '進捗マイルストーン吹き出し（中間報告・完了ノード）',
-      optClones: 'サブエージェント分身を表示',
       optParticles: 'リアクション演出パーティクル',
       optEdgeDock: '画面端に隠れてひょっこり覗き見',
       optAiComments: 'AI ライブ一言（最安ローカル枠を使用）',
@@ -498,8 +495,7 @@
     $('chk-autonomy').checked = Boolean(agy.autonomy);
     $('chk-reactions').checked = Boolean(agy.reactions);
     const progEl = $('chk-progress-bubbles');
-    if (progEl) progEl.checked = agy.progress_bubbles !== false;
-    $('chk-subagent-clones').checked = agy.subagent_clones !== false;
+    if (progEl) progEl.checked = agy.progress_bubbles === true;
     $('chk-particles').checked = agy.particles !== false;
     $('chk-edge-dock').checked = agy.edge_dock !== false;
     $('chk-ai-comments').checked = Boolean(state.bridgeSettings?.aiComments);
@@ -713,7 +709,6 @@
   if (progChk) {
     progChk.addEventListener('change', (e) => saveConfig({ progress_bubbles: e.target.checked }));
   }
-  $('chk-subagent-clones').addEventListener('change', (e) => saveConfig({ subagent_clones: e.target.checked }));
   $('chk-particles').addEventListener('change', (e) => saveConfig({ particles: e.target.checked }));
   $('chk-edge-dock').addEventListener('change', (e) => saveConfig({ edge_dock: e.target.checked }));
   $('chk-ai-comments').addEventListener('change', (e) => saveConfig({ aiComments: e.target.checked }));

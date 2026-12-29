@@ -2,7 +2,7 @@
  * Antigravity lifecycle hook handler (SessionStart / PreInvocation).
  *
  * Records the active conversationId and workspace paths into
- * <appData>/sidecar_data/agy-pet/active_session.json so the desktop pet
+ * <appData>/sidecar_data/roxy-pet/active_session.json so the desktop pet
  * immediately tracks newly created or just-submitted conversations.
  * Always writes `{}` to stdout and exits 0 so it never blocks the agent loop.
  */

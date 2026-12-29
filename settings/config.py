@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import time
+from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+
+import psutil
 
 
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -16,7 +21,6 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "autostart": False,
     "x": None,
     "y": None,
-    "personality": "standard",
     "awareness": {
         "enabled": False,
         "read_window_title": False,
@@ -35,9 +39,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "walk_speed": 58.0,
         "reduced_motion": False,
         "motion_scale": 0.35,
-        "expressions": True,
         "hover_pause": True,
-        "desktop_surfaces": False,
         "follow_cursor": True,
     },
     "updates": {
@@ -52,9 +54,6 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "reactions": True,
         "progress_bubbles": False,
         "autonomy": True,
-        "hop_to_window": False,
-        "explore_windows": False,
-        "subagent_clones": False,
         "particles": True,
         "edge_dock": True,
         "hud_enabled": True,
@@ -88,6 +87,60 @@ def _merge_defaults(default: Any, value: Any) -> Any:
     return deepcopy(default)
 
 
+def _apply_changes(target: dict, previous: dict, current: dict) -> None:
+    for key, value in current.items():
+        if isinstance(value, dict) and isinstance(previous.get(key), dict):
+            if value != previous[key]:
+                section = target.get(key)
+                if not isinstance(section, dict):
+                    section = {}
+                    target[key] = section
+                _apply_changes(section, previous[key], value)
+        elif key not in previous or value != previous[key]:
+            target[key] = deepcopy(value)
+
+
+@contextmanager
+def config_write_lock(path: Path):
+    """Serialize the disk read and replace with the Sidecar's transaction."""
+    lock = path.with_suffix(path.suffix + ".lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    owner = str(os.getpid())
+    candidate = Path(tempfile.mkdtemp(prefix=f"{lock.name}-", dir=lock.parent))
+    (candidate / owner).touch()
+    deadline = time.monotonic() + 1.0
+    try:
+        while True:
+            try:
+                candidate.rename(lock)
+                break
+            except OSError:
+                if not lock.exists() and time.monotonic() >= deadline:
+                    raise
+            try:
+                for marker in lock.iterdir():
+                    if marker.name.isdecimal() and not psutil.pid_exists(int(marker.name)):
+                        marker.unlink(missing_ok=True)
+                lock.rmdir()
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Config is locked: {path}")
+            time.sleep(0.02)
+        try:
+            yield
+        finally:
+            (lock / owner).unlink(missing_ok=True)
+            try:
+                lock.rmdir()
+            except OSError:
+                pass
+    finally:
+        if candidate.exists():
+            (candidate / owner).unlink(missing_ok=True)
+            candidate.rmdir()
+
+
 class ConfigManager:
     """Small JSON-backed settings store with schema-safe default merging."""
 
@@ -96,6 +149,7 @@ class ConfigManager:
         self._runtime_overrides: dict[str, Any] = {}
         self._last_mtime_ns: int | None = None
         self.data = self._load()
+        self._saved_data = deepcopy(self.data)
         self._last_mtime_ns = self._stat_mtime_ns()
 
     def _stat_mtime_ns(self) -> int | None:
@@ -132,31 +186,49 @@ class ConfigManager:
             if key in self.data and self.data[key] is not None:
                 reloaded[key] = deepcopy(self.data[key])
         self.data = reloaded
+        self._saved_data = deepcopy(reloaded)
         self._last_mtime_ns = mtime_ns
         return True
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         backup = self.path.with_suffix(self.path.suffix + ".bak")
-        if self.path.is_file() and self._read_mapping(self.path):
-            try:
-                backup.write_bytes(self.path.read_bytes())
-            except OSError:
-                pass
         temporary = self.path.with_suffix(f"{self.path.suffix}.tmp")
-        temporary.write_text(
-            json.dumps(self.data, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        for attempt in range(5):
-            try:
-                temporary.replace(self.path)
-                break
-            except PermissionError:
-                if attempt == 4:
-                    raise
-                time.sleep(0.02 * (attempt + 1))
-        self._last_mtime_ns = self._stat_mtime_ns()
+        with config_write_lock(self.path):
+            current_disk = self._read_mapping(self.path)
+            if current_disk:
+                merged = current_disk
+                try:
+                    backup.write_bytes(self.path.read_bytes())
+                except OSError:
+                    pass
+            else:
+                merged = self._read_mapping(backup) or deepcopy(self.data)
+            if merged.get("schema_version", 1) != DEFAULT_CONFIG["schema_version"]:
+                normalized = self._load()
+                for key, value in normalized.items():
+                    if isinstance(value, dict) and isinstance(merged.get(key), dict):
+                        merged[key].update(value)
+                    else:
+                        merged[key] = value
+            _apply_changes(merged, self._saved_data, self.data)
+            temporary.write_text(
+                json.dumps(merged, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            for attempt in range(5):
+                try:
+                    temporary.replace(self.path)
+                    break
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.02 * (attempt + 1))
+            self._saved_data = deepcopy(self.data)
+            # The next UI poll still needs to apply any external fields we merged.
+            self._last_mtime_ns = (
+                self._stat_mtime_ns() if _merge_defaults(DEFAULT_CONFIG, merged) == self.data else None
+            )
 
     def get(self, key: str, default: Any = None) -> Any:
         return self._runtime_overrides.get(key, self.data.get(key, default))

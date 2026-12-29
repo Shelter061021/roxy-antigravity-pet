@@ -39,9 +39,7 @@ from agy.reactions import ReactionTracker, TOOL_STATUS_NAMES, greeting_for_momen
 from agy.service import TelemetryService
 from agy.telemetry import TelemetryCollector
 from agy.token_meter import TokenMeterWindow
-from awareness.fullscreen_detector import FullscreenDetector
 from animation.asset_registry import BESPOKE_DOCK_ASSETS, DOCK_LEFT_ASSETS, AssetRegistry
-from animation.expressions import CALM, ExpressionDirector, ExpressionInput
 from animation.clip import PetAction
 from animation.player import AnimationPlayer
 from animation.soft_rig import SoftRigController
@@ -54,8 +52,8 @@ from behavior.activity_director import (
     MicroMotionDirector,
 )
 from dialogue.local_rules import DialogueManager, load_form_voice
-from dialogue.personality import normalize_personality
 from pet.interaction import FoodPanel, InteractionController, parse_food_menu
+from pet.lifecycle import SLEEP_ACTIONS as _SLEEP_ACTIONS, TICK_MS, PetLifecycle
 from pet.movement import MovementController
 from pet.particles import ParticleSystem
 from pet.physics import PhysicsBounds, ThrowPhysics
@@ -69,7 +67,6 @@ BUBBLE_HEIGHT = 66
 MARGIN = 4
 BASE_SPRITE_HEIGHT = 340
 SIZE_LEVELS = {"小": 0.55, "中": 0.70, "大": 0.90}
-TICK_MS = 16
 BASELINE_WALK_SPEED = 82.0
 EDGE_SIT_TUCK_PX = 5.0
 PURR_HEART_INTERVAL_S = 0.55
@@ -77,7 +74,6 @@ DOCK_PEEK_EASE_RATE = 12.5
 
 _DOCK_DIRECTIONAL_ACTIONS = frozenset(DOCK_LEFT_ASSETS) | {PetAction.DOCK_SLEEP}
 _BESPOKE_DOCK_ASSET_IDS = frozenset(BESPOKE_DOCK_ASSETS) | {"dock_sleep", "dock_sleep_right"}
-_SLEEP_ACTIONS = frozenset({PetAction.SLEEPING, PetAction.PERCH_SLEEP, PetAction.DOCK_SLEEP})
 _RETURN_TO_WORKING_AFTER = frozenset({
     PetAction.HAPPY,
     PetAction.CELEBRATE,
@@ -191,11 +187,9 @@ class PetWindow(QWidget):
         self._purring = False
         self._next_purr_heart_at = 0.0
         self._panel_open_pet_pos: QPoint | None = None
-        self.expressions = ExpressionDirector()
         self.bubble = Bubble()
         self._last_line = ""
-        self._last_tick_at = time.monotonic()
-        self._last_state_update = self._last_tick_at
+        self._last_state_update = time.monotonic()
         self._drag_offset: QPoint | None = None
         self._drag_last_pos: QPoint | None = None
         self._caught_throw = False
@@ -214,7 +208,7 @@ class PetWindow(QWidget):
         self._recent_pokes: deque[float] = deque(maxlen=8)
         self._recent_feedings: deque[float] = deque(maxlen=6)
 
-        self.dialogue = DialogueManager(paths.assets_dir / "dialogue", self.rng)
+        self.dialogue = DialogueManager(self.rng)
         self._apply_form_voice(self.form_id)
         self.state_store = PetStateStore(paths.state_path)
         self.pet_state = self.state_store.load()
@@ -251,7 +245,6 @@ class PetWindow(QWidget):
             on_walk_speed=self.set_walk_speed,
             on_reduced_motion=self.set_reduced_motion,
             on_hover_pause=self.set_hover_pause,
-            on_desktop_surfaces=self.set_desktop_surfaces,
             on_action=self._preview_action,
             on_hide=self._hide_from_panel,
             on_privacy=self._show_privacy_notice,
@@ -272,20 +265,20 @@ class PetWindow(QWidget):
         self._create_tray()
         self._create_agy()
 
-        self._create_fullscreen_watcher()
+        self.lifecycle = PetLifecycle(self)
         self._sync_animation_clip(crossfade=False)
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.tick)
-        self.timer.start(TICK_MS)
 
         self.persistence_timer = QTimer(self)
         self.persistence_timer.timeout.connect(self.save_snapshot)
         self.persistence_timer.start(30_000)
 
+        self._quitting = False
         self._restore_position()
         self.show()
         self.snap_into_screen()
-        self._sync_fullscreen_timer()
+        if bool(self.config.get("passthrough", False)):
+            self.set_passthrough(True, persist=False, announce=False)
+        self.lifecycle.sync_desktop_timer()
         QTimer.singleShot(1_600, self._show_startup_recovery_line)
         self._sync_hud_visibility()
 
@@ -420,22 +413,7 @@ class PetWindow(QWidget):
             self.update()
         return count
 
-    def emit_relay_particles(self, *, from_side: int, accent: str = "#c084fc") -> int:
-        if not hasattr(self, "particles"):
-            return 0
-        count = self.particles.emit_relay(
-            from_side=from_side,
-            target_x=self.width() / 2.0,
-            target_y=float(BUBBLE_HEIGHT + MARGIN) + self.current_height * 0.42,
-            spread_w=max(92.0, self.width() * 0.72),
-            accent=accent,
-        )
-        if count:
-            self.update()
-        return count
-
     def paintEvent(self, _event) -> None:
-        self._update_expression()
         dock_pose = (self._dock_side, self._dock_peek_progress) if self._dock_side is not None else None
         vis_x: tuple[float, float] | None = None
         clip_rect: QRect | None = None
@@ -463,63 +441,6 @@ class PetWindow(QWidget):
             clip_rect=clip_rect,
             rig_params=self.soft_rig.params if hasattr(self, "soft_rig") else None,
             form_id=self.form_id,
-        )
-
-    _EXPRESSION_CUES = {
-        PetAction.HAPPY: "happy",
-        PetAction.CELEBRATE: "happy",
-        PetAction.PET_PURR: "happy",
-        PetAction.HIGH_FIVE: "happy",
-        PetAction.PLAY_DANCE: "happy",
-        PetAction.GIFT_TOSS: "happy",
-        PetAction.SUMMON_POP: "happy",
-        PetAction.DEPART_POOF: "happy",
-        PetAction.QUOTA_GIFT: "happy",
-        PetAction.WORK_DRAWING: "happy",
-        PetAction.ANGRY: "pout",
-        PetAction.SULK: "pout",
-        PetAction.DIZZY: "worried",
-    }
-
-    def _update_expression(self) -> None:
-        """Pick the idle face and hand it to the renderer (idle frame only)."""
-        registry = getattr(self, "asset_registry", None)
-        if not bool(self.config.section("comfort").get("expressions", True)) or registry is None:
-            self.renderer.expression = None
-            return
-        if not registry.expression_names():
-            self.renderer.expression = None
-            return
-        now = time.monotonic()
-        telemetry = getattr(self, "telemetry", None)
-        snapshot = telemetry.last_snapshot if telemetry is not None else None
-        state = self.pet_state
-        sulking = now < self._sulk_until or self.action_machine.current == PetAction.SULK
-        self.expressions.update(
-            ExpressionInput(
-                now=now,
-                hovered=False if sulking else self._hovered,
-                running=bool(snapshot is not None and snapshot.running),
-                quota_pct=getattr(snapshot, "quota_remaining_pct", None),
-                mood=state.mood,
-                energy=state.energy,
-                annoyance=max(state.annoyance, 0.5) if sulking else state.annoyance,
-                user_idle_seconds=getattr(self, "_last_user_idle", None),
-            )
-        )
-        idle_asset = registry.resolve_asset_id(registry.specs[PetAction.IDLE].asset_id)
-        layer = self.player.snapshot().current
-        height = layer.frame.pixmap.height() if layer is not None and layer.asset_id == idle_asset else 238
-
-        def face(name: str):
-            return None if name == CALM else registry.expression_pixmap(name, height)
-
-        director = self.expressions
-        self.renderer.expression = (
-            idle_asset,
-            face(director.current),
-            face(director.previous),
-            director.fade(now),
         )
 
     def _set_direction(self, direction: str, facing: int | None = None) -> None:
@@ -587,10 +508,8 @@ class PetWindow(QWidget):
         change = self.action_machine.request(action, now=now, reason=reason, force=force)
         if change is None:
             return False
-        cue = self._EXPRESSION_CUES.get(action)
-        if cue and hasattr(self, "expressions"):
-            self.expressions.cue(cue, now)
         self._sync_animation_clip(immediate=immediate)
+        self.lifecycle.sync_frame_rate()
         return True
 
     def _refresh_control_panel(self) -> None:
@@ -599,8 +518,8 @@ class PetWindow(QWidget):
         self.control_panel.sync(
             mode=self.movement.mode,
             size=self._normalized_size(self.config.get("size", 0.70)),
-            awareness=bool(awareness.get("enabled", True)),
-            read_window_title=bool(awareness.get("read_window_title", True)),
+            awareness=bool(awareness.get("enabled", False)),
+            read_window_title=bool(awareness.get("read_window_title", False)),
             idle_detection=bool(awareness.get("idle_detection", True)),
             topmost=bool(self.config.get("topmost", True)),
             fullscreen_hide=bool(awareness.get("hide_on_fullscreen", False)),
@@ -610,7 +529,6 @@ class PetWindow(QWidget):
             walk_speed=float(comfort.get("walk_speed", 82.0)),
             reduced_motion=bool(comfort.get("reduced_motion", False)),
             hover_pause=bool(comfort.get("hover_pause", True)),
-            desktop_surfaces=bool(comfort.get("desktop_surfaces", True)),
             state_name=self._display_state_name(),
             form=self.form_id,
             follow_model=bool(self._agy().get("follow_model", False)),
@@ -619,7 +537,7 @@ class PetWindow(QWidget):
             follow_cursor=bool(comfort.get("follow_cursor", True)),
             autonomy=bool(self._agy().get("autonomy", True)),
             language=normalize_language_setting(self._agy().get("language", "auto")),
-            progress_bubbles=bool(self._agy().get("progress_bubbles", True)),
+            progress_bubbles=bool(self._agy().get("progress_bubbles", False)),
         )
 
     def _display_state_name(self) -> str:
@@ -652,7 +570,7 @@ class PetWindow(QWidget):
         )
 
     def _say_daily_line(self) -> None:
-        self.say(self.dialogue.pick_daily(personality=self._personality()))
+        self.say(self.dialogue.pick_daily())
 
     def _preview_action(self, raw_action: str) -> None:
         if raw_action == "EDGE_DOCK":
@@ -682,14 +600,12 @@ class PetWindow(QWidget):
 
     def tick(self) -> None:
         now = time.monotonic()
+        delta_seconds = self.lifecycle.frame_delta(now)
         if self._drag_offset is not None:
             if getattr(self, "_drag_pending_pos", None) is not None:
                 self.move(self._drag_pending_pos)
                 self._drag_pending_pos = None
-            self._last_tick_at = now
             return
-        delta_seconds = min(0.10, max(0.001, now - self._last_tick_at))
-        self._last_tick_at = now
         frame_rate_scale = 1.0
         if self.action_machine.current == PetAction.WALKING:
             actual_speed = (
@@ -803,18 +719,20 @@ class PetWindow(QWidget):
             self.set_form(pending, announce=False)
         self._follow_hud()
         self._maybe_auto_hide_control_panel()
-        if now >= getattr(self, "_next_config_poll", 0.0):
-            self._next_config_poll = now + 1.5
-            self._sync_external_config()
         self._tick_autonomy(now)
         self._tick_easter_egg(now)
+        self.lifecycle.sync_frame_rate()
+        self.update()
+
+    def _background_tick(self) -> None:
+        self._sync_external_config()
+        now = time.monotonic()
         if now - self._last_state_update >= 5.0:
             self.pet_state.advance(
                 now - self._last_state_update,
                 activity=self.action_machine.current.value.lower(),
             )
             self._last_state_update = now
-        self.update()
 
     def _tick_throw(self, delta_seconds: float, now: float) -> None:
         step = self.physics.step(
@@ -943,16 +861,15 @@ class PetWindow(QWidget):
                 self.activity_director.skip_walk(now=now)
             return
         if command.cue_type == ActivityCueType.SPEAK:
-            personality = self._personality()
             condition = self.pet_state.visible_condition()
             line = None
             if condition != "steady" and self.rng.random() < 0.72:
-                line = self.dialogue.pick_state(condition, personality=personality)
+                line = self.dialogue.pick_state(condition)
             if line is None:
                 line = (
-                    self.dialogue.pick_inner_voice(personality=personality)
+                    self.dialogue.pick_inner_voice()
                     if command.inner
-                    else self.dialogue.pick_daily(personality=personality)
+                    else self.dialogue.pick_daily()
                 )
             self.say(line, inner=command.inner, from_activity=True)
             return
@@ -990,13 +907,13 @@ class PetWindow(QWidget):
     ) -> bool:
         if not from_activity:
             self._interrupt_activity()
-        if not text or text == self._last_line:
+        now = time.monotonic()
+        if not text or (text == self._last_line and now < self.bubble.until):
             return False
         self._last_line = text
         if not preserve_action:
             action = PetAction.THINKING if inner else PetAction.TALKING
             self._request_action(action, reason="inner_voice" if inner else "speech")
-        now = time.monotonic()
         display_seconds = min(5.4, max(2.9, 1.9 + len(text) * 0.18))
         self.bubble = Bubble(
             text=f"（{text}）" if inner else text,
@@ -1008,15 +925,13 @@ class PetWindow(QWidget):
         )
         if hasattr(self, "soft_rig"):
             self.soft_rig.trigger("nod")
+        self.lifecycle.sync_frame_rate()
         self.update()
         return True
 
     def _schedule_routine_line(self, situation: str, *, delay_ms: int) -> None:
         def speak() -> None:
-            line = self.dialogue.pick_routine(
-                situation,
-                personality=self._personality(),
-            )
+            line = self.dialogue.pick_routine(situation)
             self.say(line)
 
         QTimer.singleShot(max(0, int(delay_ms)), speak)
@@ -1038,13 +953,10 @@ class PetWindow(QWidget):
             self.say(greeting)
             return
         else:
-            line = self.dialogue.pick_relationship(
-                self.pet_state.affinity,
-                personality=self._personality(),
-            )
+            line = self.dialogue.pick_relationship(self.pet_state.affinity)
             self.say(line)
             return
-        self.say(self.dialogue.pick_routine(situation, personality=self._personality()))
+        self.say(self.dialogue.pick_routine(situation))
 
     def save_snapshot(self) -> None:
         """Atomically persist the small recoverable state during long sessions."""
@@ -1207,8 +1119,6 @@ class PetWindow(QWidget):
 
         self.pet_state.pet_head()
         self.pet_state.annoyance = max(0.0, self.pet_state.annoyance - 0.12)
-        if hasattr(self, "expressions"):
-            self.expressions.cue("happy", now)
         self.emit_particles("hearts")
 
         # Gentle organic reaction layered on top of whatever pose Roxy is currently in
@@ -1243,25 +1153,25 @@ class PetWindow(QWidget):
                 if remaining == 1:
                     coax_line = self.rng.choice(
                         (
-                            "呼噜…尾巴才没有偷偷摇呢…再顺最后一下毛就原谅你喵…",
-                            "唔喵…好像没那么生气了…再摸一下下就好…",
+                            "已经没那么生气了……再摸一下耳朵吧。",
+                            "尾巴不知不觉又动了……再摸最后一下吧。",
                         )
                         if is_neko
                         else (
-                            "唔…好像、好像没那么生气了…再摸最后一下就原谅你啦…",
-                            "哼…看在你这么认真哄我的份上，再摸一下就和好吧…",
+                            "已经没那么生气了……再一下吧。",
+                            "还差一下。请再耐心一点。",
                         )
                     )
                 else:
                     coax_line = self.rng.choice(
                         (
-                            "呜喵…别以为只摸这一下猫耳就能糊弄过去哦…",
-                            "哼喵…飞机耳还没收起来呢，再多哄哄我嘛…",
+                            "不要以为摸一下耳朵就没事了……",
+                            "我还没消气呢，先轻一点。",
                         )
                         if is_neko
                         else (
-                            "哼…只摸这一下才不会轻易原谅你呢…",
-                            "唔…还在生闷气呢，要再多温柔摸摸头才行…",
+                            "现在来摸头，也太狡猾了吧……",
+                            "我还没完全消气呢。",
                         )
                     )
                 self.say(coax_line, preserve_action=True)
@@ -1298,26 +1208,26 @@ class PetWindow(QWidget):
             keep_pose = True
             stay_line = self.rng.choice(
                 (
-                    "喵呜！藏在屏边只露一只猫耳也被你摸到了~",
-                    "贴在屏幕边偷偷看你都被摸头啦…呼噜呼噜~",
+                    "诶，躲在边上露出一只耳朵也被你找到了吗……",
+                    "我只是稍微偷看一眼，别顺手揉头啊……",
                 )
                 if is_neko
                 else (
-                    "贴在屏幕边偷偷看你都被摸头啦…嘿嘿~",
-                    "呜哇，在边缘偷看被发现了还被顺毛了…",
+                    "诶？只露了半个脑袋也能被你摸到吗……",
+                    "只是在旁边安静看你而已，被发现了呀。",
                 )
             )
         elif current in {PetAction.SLEEPING, PetAction.PERCH_SLEEP, PetAction.DOCK_SLEEP}:
             keep_pose = True
             stay_line = self.rng.choice(
                 (
-                    "呼噜…睡着被摸猫耳好舒服喵…Zzz",
-                    "唔喵…再睡五分钟…尾巴摇摇…Zzz",
+                    "唔嗯……耳朵……别揉……",
+                    "……好暖和……再睡五分钟……",
                 )
                 if is_neko
                 else (
-                    "唔嗯…在梦里也被温柔摸头了…Zzz",
-                    "呼呼…好暖和，让我再小眯一会儿…Zzz",
+                    "唔……让我再睡一会儿。",
+                    "……再让我眯一小会儿……",
                 )
             )
         elif current in {
@@ -1331,21 +1241,21 @@ class PetWindow(QWidget):
             keep_pose = True
             stay_line = self.rng.choice(
                 (
-                    "喵呜…别趁我读魔导书时摸猫耳啦，会害羞分心的~",
-                    "呼噜…一边陪你干活一边被顺毛，效率翻倍喵！",
+                    "等等……我正集中精神呢，耳朵那里轻一点。",
+                    "稍等一下，等我忙完这一点。",
                 )
                 if is_neko
                 else (
-                    "唔哇，正在认真翻魔导书呢…谢谢你摸头加油！",
-                    "被摸头充能完毕！继续专心陪你写代码~",
+                    "唔……刚才想到哪儿来着？",
+                    "谢谢……虽然有点打乱节奏，但还是挺开心的。",
                 )
             )
         elif current == PetAction.EATING:
             keep_pose = True
             stay_line = (
-                "嚼嚼…一边啃鲷鱼烧一边被摸耳朵，猫生圆满喵♪"
+                "唔……我还在吃东西呢，耳朵那里轻一点呀。"
                 if is_neko
-                else "嚼嚼…一边吃点心一边被摸头，双倍幸福♪"
+                else "唔姆……正吃东西呢，现在可没办法说教哦。"
             )
         elif current in {
             PetAction.PERCH,
@@ -1363,8 +1273,8 @@ class PetWindow(QWidget):
                 self._next_purr_heart_at = now + PURR_HEART_INTERVAL_S
             if not (only_if_silent and self.bubble.visible):
                 line = stay_line or (
-                    self.dialogue.pick_interaction("head_hold" if long_press else "head_pat", personality=self._personality())
-                    or self.dialogue.pick_interaction("head", personality=self._personality())
+                    self.dialogue.pick_interaction("head_hold" if long_press else "head_pat")
+                    or self.dialogue.pick_interaction("head")
                 )
                 if line:
                     self.say(line, preserve_action=True)
@@ -1383,9 +1293,7 @@ class PetWindow(QWidget):
 
         if not (only_if_silent and self.bubble.visible):
             key = "head_hold" if long_press else ("head_pat" if source in {"rub", "menu"} else "head")
-            line = self.dialogue.pick_interaction(key, personality=self._personality()) or self.dialogue.pick_interaction(
-                "head", personality=self._personality()
-            )
+            line = self.dialogue.pick_interaction(key) or self.dialogue.pick_interaction("head")
             if line:
                 self.say(line, preserve_action=True)
 
@@ -1547,8 +1455,8 @@ class PetWindow(QWidget):
             )
             drag_key = "drag_fast" if throw_speed >= 900.0 else "drag_gentle"
             self.say(
-                self.dialogue.pick_interaction(drag_key, personality=self._personality())
-                or self.dialogue.pick_interaction("drag", personality=self._personality()),
+                self.dialogue.pick_interaction(drag_key)
+                or self.dialogue.pick_interaction("drag"),
                 preserve_action=True,
             )
             return
@@ -1561,8 +1469,6 @@ class PetWindow(QWidget):
             keep_pose = getattr(self, "_purr_keep_pose", False)
             self._purr_keep_pose = False
             now = time.monotonic()
-            if hasattr(self, "expressions"):
-                self.expressions.cue("happy", now)
             if not keep_pose and self.action_machine.current == PetAction.PET_PURR:
                 self._request_action(PetAction.IDLE, now=now, reason="pet_purr_release", force=True)
             return
@@ -1598,7 +1504,6 @@ class PetWindow(QWidget):
 
     def _do_click_reaction(self) -> None:
         region = self._pending_click_region
-        personality = self._personality()
         now = time.monotonic()
         is_sulking = now < self._sulk_until or self.action_machine.current in {PetAction.SULK, PetAction.ANGRY}
         if region == "head" or (is_sulking and region == "face"):
@@ -1630,7 +1535,7 @@ class PetWindow(QWidget):
             self.emit_particles("sweat")
             self._request_action(PetAction.ANGRY, reason="repeated_poke")
             self.say(
-                self.dialogue.pick_routine("repeated_poke", personality=personality),
+                self.dialogue.pick_routine("repeated_poke"),
                 preserve_action=True,
             )
             return
@@ -1638,7 +1543,7 @@ class PetWindow(QWidget):
             self.emit_particles("sweat")
             self._request_action(PetAction.TAIL_REACT, reason="tail_touch")
             self.say(
-                self.dialogue.pick_routine("tail_touch", personality=personality),
+                self.dialogue.pick_routine("tail_touch"),
                 preserve_action=True,
             )
             return
@@ -1647,8 +1552,8 @@ class PetWindow(QWidget):
         reaction = PetAction.ANGRY if self.pet_state.annoyance >= 0.26 else PetAction.POKE_REACT
         self._request_action(reaction, reason=f"poke_{region}")
         self.say(
-            self.dialogue.pick_interaction(region, personality=personality)
-            or self.dialogue.pick_interaction("tap", personality=personality),
+            self.dialogue.pick_interaction(region)
+            or self.dialogue.pick_interaction("tap"),
             preserve_action=True,
         )
 
@@ -1671,14 +1576,14 @@ class PetWindow(QWidget):
         item = self.food_panel.item(food)
         taste = item.taste if item is not None else "normal"
         self.pet_state.feed(taste)
-        own_lines = self._personality() == "standard" and item is not None and bool(item.lines)
+        own_lines = item is not None and bool(item.lines)
         if taste == "dislike":
             # Not her thing: she waves it away instead of eating it.
             self._request_action(PetAction.REFUSE_FOOD, reason="feed_dislike", force=True)
             if own_lines:
                 line = self.rng.choice(item.lines)
             else:
-                line = self.dialogue.pick_routine("repeated_feed", personality=self._personality())
+                line = self.dialogue.pick_routine("repeated_feed")
             self.say(line, preserve_action=True)
             return
         now = time.monotonic()
@@ -1688,7 +1593,7 @@ class PetWindow(QWidget):
         self._request_action(PetAction.EATING, reason="feed")
         recent_count = sum(1 for timestamp in self._recent_feedings if now - timestamp <= 20.0)
         if recent_count >= 3:
-            line = self.dialogue.pick_routine("repeated_feed", personality=self._personality())
+            line = self.dialogue.pick_routine("repeated_feed")
         else:
             if taste == "favorite":
                 self._sulk_until = 0.0
@@ -1696,7 +1601,7 @@ class PetWindow(QWidget):
                 self.action_machine.queue_after_current(PetAction.HAPPY)
             else:
                 self.emit_particles("sparkles")
-            generic = self.dialogue.pick_interaction("food", personality=self._personality())
+            generic = self.dialogue.pick_interaction("food")
             if own_lines and (taste == "favorite" or self.rng.random() < 0.6 or not generic):
                 line = self.rng.choice(item.lines)
             else:
@@ -1705,56 +1610,12 @@ class PetWindow(QWidget):
 
     # ----- local environment awareness -----------------------------------------
 
-    def _create_fullscreen_watcher(self) -> None:
-        self.fullscreen_detector = FullscreenDetector()
-        self._fullscreen_timer = QTimer(self)
-        self._fullscreen_timer.timeout.connect(self._poll_fullscreen)
-        self._hidden_by_fullscreen = False
-
-    def _sync_fullscreen_timer(self) -> None:
-        if bool(self.config.section("awareness").get("hide_on_fullscreen", True)):
-            self._fullscreen_timer.start(1200)
-        else:
-            self._fullscreen_timer.stop()
-            if self._hidden_by_fullscreen:
-                self._hidden_by_fullscreen = False
-                self.show()
-                self.raise_()
-
-    def _poll_fullscreen(self) -> None:
-        if self._drag_offset is not None:
-            return
-        if not bool(self.config.section("awareness").get("hide_on_fullscreen", True)):
-            return
-        try:
-            hwnd = int(ctypes.windll.user32.GetForegroundWindow())
-        except Exception:
-            return
-        own = {int(self.winId()), int(self.control_panel.winId()), int(self.food_panel.winId())}
-        if hasattr(self, "hud_bar"):
-            own.add(int(self.hud_bar.winId()))
-        if hwnd in own:
-            return
-        is_fs = self.fullscreen_detector.is_fullscreen(hwnd)
-        if is_fs and self.isVisible():
-            self._hidden_by_fullscreen = True
-            self.control_panel.hide()
-            self.hide()
-            self._sync_hud_visibility()
-        elif not is_fs and self._hidden_by_fullscreen:
-            self._hidden_by_fullscreen = False
-            self.show()
-            self.raise_()
-            self._sync_hud_visibility()
-
     def set_awareness_enabled(self, enabled: bool) -> None:
-        self.config.set_nested("awareness", "enabled", bool(enabled))
-        self._refresh_control_panel()
+        self._set_awareness_flag("enabled", enabled)
 
     def _set_awareness_flag(self, key: str, enabled: bool) -> None:
         self.config.set_nested("awareness", key, bool(enabled))
-        if key == "hide_on_fullscreen":
-            self._sync_fullscreen_timer()
+        self.lifecycle.sync_desktop_timer()
         self._refresh_control_panel()
 
     # ----- menus, tray, and persistence ----------------------------------------
@@ -1811,8 +1672,12 @@ class PetWindow(QWidget):
         )
         self._tray_progress_action = tray_menu.addAction(tr("tray.progress_bubbles"))
         self._tray_progress_action.setCheckable(True)
-        self._tray_progress_action.setChecked(bool(self._agy().get("progress_bubbles", True)))
+        self._tray_progress_action.setChecked(bool(self._agy().get("progress_bubbles", False)))
         self._tray_progress_action.triggered.connect(self.set_progress_bubbles)
+        self._tray_passthrough_action = tray_menu.addAction(tr("panel.passthrough"))
+        self._tray_passthrough_action.setCheckable(True)
+        self._tray_passthrough_action.setChecked(bool(self.config.get("passthrough", False)))
+        self._tray_passthrough_action.triggered.connect(self.set_passthrough)
         tray_menu.aboutToShow.connect(self._sync_tray_forms)
         tray_menu.addSeparator()
         self._tray_quit_action = tray_menu.addAction(tr("tray.quit"), self.quit_app)
@@ -1840,6 +1705,8 @@ class PetWindow(QWidget):
         self._tray_hud_action.setText(tr("tray.toggle_hud"))
         if hasattr(self, "_tray_progress_action"):
             self._tray_progress_action.setText(tr("tray.progress_bubbles"))
+        if hasattr(self, "_tray_passthrough_action"):
+            self._tray_passthrough_action.setText(tr("panel.passthrough"))
         self._tray_quit_action.setText(tr("tray.quit"))
         self.tray.setToolTip(tr("tray.tooltip", name=form_by_id(self.form_id).name))
         self._sync_tray_forms()
@@ -1927,10 +1794,6 @@ class PetWindow(QWidget):
             reduced_motion=self.renderer.reduced_motion,
         )
 
-    def set_desktop_surfaces(self, enabled: bool) -> None:
-        self.config.set_nested("comfort", "desktop_surfaces", False)
-        self._refresh_control_panel()
-
     def set_size(self, multiplier: float) -> None:
         self._intentional_jump = False
         self.physics.cancel()
@@ -2008,10 +1871,6 @@ class PetWindow(QWidget):
             self.dock_to_edge("right")
 
     # ----- edge dock & peek ----------------------------------------------------
-
-    @property
-    def _dock_edge(self) -> str | None:
-        return self._dock_side
 
     def _resolve_screen_for_pet(self):
         return (
@@ -2192,34 +2051,45 @@ class PetWindow(QWidget):
             self._sync_hud_visibility()
         super().leaveEvent(event)
 
-    def set_passthrough(self, enabled: bool) -> None:
+    def set_passthrough(self, enabled: bool, *, persist: bool = True, announce: bool = True) -> None:
         enabled = bool(enabled)
         if sys.platform != "win32":
-            QMessageBox.information(self, "鼠标穿透", "鼠标穿透目前仅在 Windows 上可用。")
+            if announce:
+                QMessageBox.information(self, "鼠标穿透", "鼠标穿透目前仅在 Windows 上可用。")
             return
         try:
-            user32 = ctypes.windll.user32
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
             handle = int(self.winId())
             get_style = user32.GetWindowLongPtrW
+            get_style.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            get_style.restype = ctypes.c_ssize_t
             set_style = user32.SetWindowLongPtrW
-            style = get_style(handle, -20)
+            set_style.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+            set_style.restype = ctypes.c_ssize_t
+            style = int(get_style(handle, -20))
             layered = 0x80000
             transparent = 0x20
             new_style = style | layered | (transparent if enabled else 0)
             if not enabled:
                 new_style &= ~transparent
             set_style(handle, -20, new_style)
-            self.config.set("passthrough", enabled)
+            if persist:
+                self.config.set("passthrough", enabled)
             self._refresh_control_panel()
-            if enabled:
+            if hasattr(self, "_tray_passthrough_action"):
+                self._tray_passthrough_action.setChecked(enabled)
+            if enabled and announce:
                 self.say(win_msg("passthrough_on"))
         except OSError as error:
-            QMessageBox.warning(self, tr("panel.passthrough"), f"{error}")
+            if announce:
+                QMessageBox.warning(self, tr("panel.passthrough"), f"{error}")
 
     def set_topmost(self, enabled: bool) -> None:
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, bool(enabled))
         self.config.set("topmost", bool(enabled))
         self.show()
+        if bool(self.config.get("passthrough", False)):
+            self.set_passthrough(True, persist=False, announce=False)
         self._refresh_control_panel()
 
     def set_autostart(self, enabled: bool) -> None:
@@ -2269,8 +2139,8 @@ class PetWindow(QWidget):
             QMessageBox.warning(self, tr("panel.autostart"), f"{error}")
 
     def toggle_visible(self) -> None:
+        self.lifecycle.hidden_by_fullscreen = False
         if self.isVisible():
-            self._hidden_by_fullscreen = False
             self.control_panel.hide()
             self.hide()
         else:
@@ -2280,10 +2150,11 @@ class PetWindow(QWidget):
 
     def activate_from_shortcut(self) -> None:
         """Bring the existing pet back when its shortcut is clicked again."""
-        self._hidden_by_fullscreen = False
+        self.lifecycle.hidden_by_fullscreen = False
         self.show()
         self.raise_()
         self.activateWindow()
+        self._sync_hud_visibility()
 
     def _show_privacy_notice(self) -> None:
         QMessageBox.information(
@@ -2369,7 +2240,6 @@ class PetWindow(QWidget):
         if hasattr(self, "control_panel"):
             self.control_panel.set_title(speaker)
         if hasattr(self, "dialogue"):
-            self.dialogue.set_language(get_language())
             self.dialogue.set_form_lines(voice.get("dialogue"))
         if hasattr(self, "food_panel"):
             self.food_panel.hide()
@@ -2399,7 +2269,7 @@ class PetWindow(QWidget):
         return resolved
 
     def set_progress_bubbles(self, enabled: bool) -> None:
-        self._agy_set("progress_bubbles", False)
+        self._agy_set("progress_bubbles", bool(enabled))
         self._refresh_control_panel()
         self._sync_tray_forms()
 
@@ -2418,7 +2288,9 @@ class PetWindow(QWidget):
             action.setChecked(form_id == self.form_id)
         self._tray_follow_action.setChecked(bool(self._agy().get("follow_model", False)))
         if hasattr(self, "_tray_progress_action"):
-            self._tray_progress_action.setChecked(bool(self._agy().get("progress_bubbles", True)))
+            self._tray_progress_action.setChecked(bool(self._agy().get("progress_bubbles", False)))
+        if hasattr(self, "_tray_passthrough_action"):
+            self._tray_passthrough_action.setChecked(bool(self.config.get("passthrough", False)))
         cur_lang = normalize_language_setting(self._agy().get("language", "auto"))
         for code, act in getattr(self, "_tray_lang_actions", {}).items():
             act.setChecked(code == cur_lang)
@@ -2429,11 +2301,9 @@ class PetWindow(QWidget):
         self.autonomy = AgyAutonomy(self.rng)
         self._apply_form_voice(self.form_id)
         self._autonomy_next = 0.0
-        self._next_config_poll = 0.0
         self._easter_egg_next = time.monotonic() + self.rng.uniform(120.0, 210.0)
         self._easter_egg_last_key = ""
         self._easter_egg_interact_cd = 0.0
-        self._last_user_idle: float | None = None
         self.telemetry = TelemetryService(
             TelemetryCollector(
                 use_language_server=bool(settings.get("use_language_server", True)),
@@ -2483,8 +2353,11 @@ class PetWindow(QWidget):
         self.telemetry.refresh_now()
 
     def _sync_external_config(self) -> None:
+        previous_awareness = self.config.section("awareness")
         if not hasattr(self, "telemetry") or not self.config.reload_if_external_change():
             return
+        if self.config.section("awareness") != previous_awareness:
+            self.lifecycle.sync_desktop_timer()
         settings = self._agy()
         ext_lang = normalize_language_setting(settings.get("language", "auto"))
         if ext_lang != get_language_setting():
@@ -2586,7 +2459,7 @@ class PetWindow(QWidget):
 
     def _want_hud_visible(self) -> bool:
         settings = self._agy()
-        if not bool(settings.get("hud_enabled", True)):
+        if self.lifecycle.hidden_by_fullscreen or not bool(settings.get("hud_enabled", True)):
             return False
         if settings.get("hud_mode") == "floating":
             return True
@@ -2614,15 +2487,15 @@ class PetWindow(QWidget):
     # ----- rare easter eggs -------------------------------------------------------
 
     def _easter_egg_pool(self) -> list[tuple[str, PetAction, str, tuple[str, ...]]]:
-        form_id = getattr(self, "_form", "roxy_hatless")
+        form_id = self.form_id
         pool: list[tuple[str, PetAction, str, tuple[str, ...]]] = [
             (
                 "gift_box",
                 PetAction.GIFT_TOSS,
                 "sparkles",
                 (
-                    "叮咚！红礼盒里藏了一只水圣级魔术师，要签收吗？",
-                    "嘿嘿，偷偷躲进红礼盒给你一个小惊喜~",
+                    "诶？这里面居然还挺宽敞的。",
+                    "这个箱子里意外地挺宽敞，待着还蛮安心的呢。",
                 ),
             ),
             (
@@ -2630,8 +2503,8 @@ class PetWindow(QWidget):
                 PetAction.SUMMON_POP,
                 "hearts",
                 (
-                    "你看！我在桌面角落捡到一只圆滚滚的三花小猫…",
-                    "举高高！这只小猫比我还乖呢~",
+                    "你看，在桌面角落找到的小家伙。它很乖呢。",
+                    "它好像挺喜欢这里的，一点也不怕生呢。",
                 ),
             ),
             (
@@ -2639,8 +2512,8 @@ class PetWindow(QWidget):
                 PetAction.QUOTA_GIFT,
                 "sparkles",
                 (
-                    "（悄悄举牌）洛琪希一直在屏幕角落为你加油，记得喝口水哦！",
-                    "举牌提醒：写代码辛苦啦，眨眨眼活动一下肩膀吧~",
+                    "虽然帮不上什么大忙……但还是想为你加个油。",
+                    "辛苦了。慢慢来，不用急。",
                 ),
             ),
         ]
@@ -2651,8 +2524,8 @@ class PetWindow(QWidget):
                     PetAction.PLAY_DANCE,
                     "hearts",
                     (
-                        "喵呜♪ 难得心情超好，给你甩个小尾巴彩蛋~",
-                        "猫耳洛琪希隐藏福利：贴贴加油喵！",
+                        "……尾巴刚才自己动了一下。请、请当成没看见。",
+                        "尾巴怎么自己动起来了……真是不习惯。",
                     ),
                 )
             )
@@ -2663,8 +2536,8 @@ class PetWindow(QWidget):
                     PetAction.WORK_COMPACTING,
                     "sparkles",
                     (
-                        "无咏唱小水球练习成功！亮晶晶的吧~",
-                        "水圣级魔术师隐藏施法彩蛋：祝你今天零 Bug！",
+                        "这点水球的话，缩短咏唱也能做到。",
+                        "嗯，这次的水球还算稳定。",
                     ),
                 )
             )
@@ -2675,8 +2548,8 @@ class PetWindow(QWidget):
                     PetAction.CELEBRATE,
                     "hearts",
                     (
-                        "偷偷给你比个大大的爱心♪",
-                        "稀有彩蛋触发！洛琪希为你送上双倍好运~",
+                        "……偶尔也想这样回应你一下。别笑我哦。",
+                        "那个，一直谢谢你这么照顾我。",
                     ),
                 )
             )
@@ -2768,10 +2641,7 @@ class PetWindow(QWidget):
                 snapshot=snapshot,
                 pet_action=current_action_name,
                 busy=busy,
-                perched=False,
-                user_idle_seconds=self._last_user_idle,
-                window=None,
-                can_hop=False,
+                user_idle_seconds=self.lifecycle.user_idle_seconds,
             )
         )
         for command in commands:
@@ -2862,12 +2732,12 @@ class PetWindow(QWidget):
             now=time.monotonic(),
             follow_model=bool(settings.get("follow_model", False)),
             current_form=self.form_id,
-            progress_bubbles=False,
+            progress_bubbles=bool(settings.get("progress_bubbles", False)),
         )
         for reaction in reactions:
             if reaction.form:
                 self.set_form(reaction.form, announce=False)
-            if not allow_reactions:
+            if not allow_reactions or not self.isVisible():
                 continue
             busy = (
                 self.interaction.active
@@ -2889,12 +2759,13 @@ class PetWindow(QWidget):
             particle = getattr(reaction, "particle", None)
             if particle:
                 self.emit_particles(particle)
-            self.say(reaction.text, preserve_action=True)
-
-    def _personality(self) -> str:
-        return normalize_personality(self.config.get("personality", "standard"))
+            if reaction.text:
+                self.say(reaction.text, preserve_action=True)
 
     def quit_app(self) -> None:
+        if getattr(self, "_quitting", False):
+            return
+        self._quitting = True
         self.save_snapshot()
         self.telemetry.stop()
         self.hud_bar.hide()

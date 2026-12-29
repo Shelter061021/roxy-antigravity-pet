@@ -29,7 +29,6 @@ _FAMILY_KEYWORDS: tuple[tuple[str, str], ...] = (
     ("neon", "roxy_hat"),
     ("carbon", "roxy_hatless"),
     ("hydrogen", "roxy_hatless"),
-    ("hydergon", "roxy_hatless"),
     ("argon", "roxy_neko"),
     ("claude", "roxy_neko"),
 )

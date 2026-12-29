@@ -140,7 +140,7 @@ class CrashRecovery:
         report = self.crash_reports_dir / f"crash-{timestamp}.log"
         formatted = "".join(traceback.format_exception(exc_type, error, tb))
         report.write_text(
-            f"Antigravity Desktop Pet {self.version}\n"
+            f"Roxy Antigravity Pet {self.version}\n"
             f"session={self.session_id}\n"
             f"time={self.clock():.3f}\n\n{formatted}",
             encoding="utf-8",
